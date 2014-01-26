@@ -144,3 +144,32 @@ function _if(booleanValue, errorMessageString) {
 })(this.self || global);
 
 ```
+
+
+```js
+
+if (typeof document !== "undefined") { // for Browser
+    test.add([ testXHRLoad ]);
+}
+
+// Browser only
+function testXHRLoad(taskRunner) {
+    var url1 = "index.html";
+    var url2 = "index.node.js";
+
+    var task = new Task(2, function(err, args) {
+        if (!err && // maybe... file:// url ?
+            args.length === 0 &&
+            args[url1].length && args[url2].length) {
+
+            console.log("testXHRLoad ok");
+            taskRunner && taskRunner.pass();
+        } else {
+            console.error("testXHRLoad ng");
+            taskRunner && taskRunner.miss();
+        }
+    });
+    task.load(url1);
+    task.load(url2);
+}
+```
