@@ -1,5 +1,12 @@
 # Task.js
 
+Task.js は https://github.com/uupaa/Task.js で公開されている JavaScript ライブラリです。
+Browser, WebWorkers, Node.js 環境で動作し、Closure Compiler で Minify した状態でも動作します。
+
+Task.js を組み込むと、 [`global.Task`](#Task) が追加されます。
+
+Task は、非同期プログラミングを簡単にする仕組みを提供します。
+
 
 <a name="Task.prototype.isFinished">
 ## Task.prototype.isFinished
