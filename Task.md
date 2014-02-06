@@ -7,14 +7,24 @@ Task.js を組み込むと、 [`global.Task`](#Task) が追加されます。
 
 Task は、非同期プログラミングを簡単にする仕組みを提供します。
 
+こちらの [スライド][] をご覧ください。
+
 <a name="Task">
 ## Task
 
-new Task(taskCount:Integer, callback:Function/Junction, options) は、...
+var task = new Task(taskCount:Integer, callback:Function/Junction, options) は、task.pass() が taskCount 以上呼ばれるまで待機し、待機終了で callback を呼びます。
 
-//TODO
+task.miss() を呼ぶと、待機失敗で callback を呼びます。
 
+callback(err:Error, buffer:Array) の err には待機成功で null が、失敗で Errorオブジェクトが格納されています。  
+buffer は、 [task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値を格納した配列です。
 
+| options.xxx | type | 初期値 | 機能 |
+|-------------|------|-----|-------|
+| options.tick | Function | null | task.pass(), task.miss() が呼ばれる度にコールバックする関数を指定します |
+| options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、Task.dump で絞込ができるようになります |
+| options.buffer | Array | `[]` | task.push(), task.set() の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
+ 
 <a name="Task.prototype.push">
 ## Task.prototype.push
 
@@ -106,4 +116,5 @@ taskRoute に指定されたユーザタスク名をパースし、taskMap に�
 [Task.run][] を参照してください。
 
 
+[スライド]: https://....
 [Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
