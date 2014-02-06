@@ -12,28 +12,28 @@ Task は、非同期プログラミングを簡単にする仕組みを提供し
 <a name="Task">
 ## Task
 
-var task = new Task(taskCount:Integer, callback:Function/Junction, options) は、task.pass() が taskCount 以上呼ばれるまで待機し、待機終了で callback を呼びます。
+var task = new Task(taskCount:Integer, callback:Function/Junction, options) は、[task.pass](#Task.prototype.pass) が taskCount 以上呼ばれるまで待機し、待機終了で callback を呼びます。
 
-task.miss() を呼ぶと、待機失敗で callback を呼びます。
+[task.miss](#Task.prototype.miss) を呼ぶと、待機失敗で callback を呼びます。
 
 callback(err:Error, buffer:Array) の err には待機成功で null が、失敗で Errorオブジェクトが格納されています。  
 buffer は、 [task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値を格納した配列です。
 
 | options.xxx | type | 初期値 | 機能 |
 |-------------|------|-----|-------|
-| options.tick | Function | null | task.pass(), task.miss() が呼ばれる度にコールバックする関数を指定します |
-| options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、Task.dump で絞込ができるようになります |
-| options.buffer | Array | `[]` | task.push(), task.set() の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
+| options.tick | Function | null | [task.pass](#Task.prototype.pass), [task.miss](#Task.prototype.miss) が呼ばれる度にコールバックする関数を指定します |
+| options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、 [Task.dump](#Task.dump) で絞込ができるようになります |
+| options.buffer | Array | `[]` | [task.push](#Task.prototype.push), [task.set](#Task.prototype.set) の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
  
 <a name="Task.prototype.push">
 ## Task.prototype.push
 
-Task#push(value:Any):this は、task の buffer に buffer.push(value) を行います。
+Task#push(value:Any):this は、buffer に buffer.push(value) を行います。
 
 <a name="Task.prototype.set">
 ## Task.prototype.set
 
-Task#set(key:String, value:Any):this は、task の buffer に buffer[key] = value を行います。
+Task#set(key:String, value:Any):this は、buffer に buffer[key] = value を行います。
 
 <a name="Task.prototype.pass">
 ## Task.prototype.pass
@@ -54,12 +54,12 @@ Task#exit():this は、待機失敗で強制終了し callback を呼びます�
 ## Task.prototype.buffer
 
 Task#buffer():Array/null は、Task 内部バッファの配列を返します。  
-待機が終了し Task#isFinished が true を返す状態(GC実行後)では null が帰ります。
+待機が終了し Task#isFinished が true を返す状態(GC実行後)では null を返します。
 
 <a name="Task.prototype.extend">
 ## Task.prototype.extend
 
-Task#extend(count:Integer):this は、待機数を追加します。
+Task#extend(count:Integer):this は、taskCount を動的に追加します。
 
 <a name="Task.prototype.message">
 ## Task.prototype.message
@@ -69,12 +69,14 @@ Task#message(message:String):this は、待機失敗時の Error オブジェク
 <a name="Task.prototype.missable">
 ## Task.prototype.missable
 
-Task#missable(count:Integer):this は、失敗可能数を追加します。
+Task#missable(count:Integer):this は、失敗可能数を追加します。  
+missable のデフォルト値は 0 です。つまり、一度でも [task.miss](#Task.prototype.miss) を呼ぶと待機状態が解除され、待機失敗で終了します。
 
 <a name="Task.prototype.isFinished">
 ## Task.prototype.isFinished
 
-Task#isFinished():Boolean は、待機終了状態で true を返します。
+Task#isFinished():Boolean は、待機終了状態で true を返します。  
+待機成功、待機失敗のどちらでも true になります。
 
 <a name="Task.dump">
 ## Task.dump
