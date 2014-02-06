@@ -118,5 +118,5 @@ taskRoute に指定されたユーザタスク名をパースし、taskMap に�
 [Task.run][] を参照してください。
 
 
-[スライド]: https://....
+[スライド]: http://uupaa.github.io/Task.js/slide/#/
 [Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
