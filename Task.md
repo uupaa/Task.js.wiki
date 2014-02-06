@@ -103,7 +103,7 @@ Task.objectize(source:Array):Object は、source に指定された配列の値�
 Task.run(taskRoute:String, taskMap:TaskMapObject/TaskMapArray, options:Object = {}):Task は、
 taskRoute に指定されたユーザタスク名をパースし、taskMap に指定されたユーザタスクを実行します。
 
-[Task.run][]
+[Task.run][] を参照してください。
 
 
 [Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
