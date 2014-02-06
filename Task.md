@@ -17,7 +17,7 @@ var task = new Task(taskCount:Integer, callback:Function/Junction, options) は�
 [task.miss](#Task.prototype.miss) を呼ぶと、待機失敗で callback を呼びます。
 
 callback(err:Error, buffer:Array) の err には待機成功で null が、失敗で Errorオブジェクトが格納されています。  
-buffer は、 [task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値を格納した配列です。
+[task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値が buffer に格納されています。
 
 | options | type | 初期値 | 機能 |
 |-------------|------|-----|-------|
