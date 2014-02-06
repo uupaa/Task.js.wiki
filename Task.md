@@ -19,7 +19,7 @@ var task = new Task(taskCount:Integer, callback:Function/Junction, options) は�
 callback(err:Error, buffer:Array) の err には待機成功で null が、失敗で Errorオブジェクトが格納されています。  
 buffer は、 [task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値を格納した配列です。
 
-| options.xxx | type | 初期値 | 機能 |
+| options | type | 初期値 | 機能 |
 |-------------|------|-----|-------|
 | options.tick | Function | null | [task.pass](#Task.prototype.pass), [task.miss](#Task.prototype.miss) が呼ばれる度にコールバックする関数を指定します |
 | options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、 [Task.dump](#Task.dump) で絞込ができるようになります |
