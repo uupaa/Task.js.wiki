@@ -192,4 +192,4 @@ var junction = Task.run("task_a > task_b + task_c > task_d", {
 [Task]: https://github.com/uupaa/Task.js/wiki/Task
 [task.pass()]: https://github.com/uupaa/Task.js/wiki/Task#wiki-taskprototypepass
 [task.miss()]: https://github.com/uupaa/Task.js/wiki/Task#wiki-taskprototypemiss
-[スライド]: http://uupaa.github.io/Task.js/slide/#/task.run-と-junction
+[スライド]: http://uupaa.github.io/Task.js/slide/#/task.run-%E3%81%A8-junction
