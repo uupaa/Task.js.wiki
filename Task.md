@@ -24,31 +24,112 @@ callback(err:Error, buffer:Array) の err には待機成功で null が、失�
 | options.tick | Function | null | [task.pass](#Task.prototype.pass), [task.miss](#Task.prototype.miss) が呼ばれる度にコールバックする関数を指定します |
 | options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、 [Task.dump](#Task.dump) で絞込ができるようになります |
 | options.buffer | Array | `[]` | [task.push](#Task.prototype.push), [task.set](#Task.prototype.set) の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
- 
+
+```js
+
+function Task(taskCount, // @arg Integer: task count, value from 1.
+              callback,  // @arg Function/Junction: task finished callback or Junction.
+                         //            callback(err:Error, buffer:Array)
+              options) { // @arg Object(= {}): { tick, name, buffer }
+                         //        options.tick   - Function(= null): tick(on progress) callback. tick(taskName)
+                         //        options.name   - String(= "anonymous"): task name.
+                         //        options.buffer - Array(= []): buffer.
+                         // @desc: Counter based task executor.
+                         // @help: Task
+    options = options || {};
+
+    var junction = callback instanceof Task;
+    var tick     = options["tick"]   || null;
+    var name     = options["name"]   || "anonymous";
+    var buffer   = options["buffer"] || (junction ? callback["buffer"]() : []); // Junction -> Buffer share
+
+    this._taskName = name + "@" + (++_taskCounter); // String: "task@1"
+    this._ = {
+        tick:           tick,       // Function:
+        buffer:         buffer,     // Array:
+        callback:       callback,   // Function/Junction: finished callback.
+        junction:       junction,   // Boolean: callback is Junction.
+        taskCount:      taskCount,  // Number:
+        missableCount:  0,          // Integer: number of missable count.
+        passedCount:    0,          // Integer: Task#pass() called count.
+        missedCount:    0,          // Integer: Task#miss() called count.
+        message:        "",         // String: new Error(message)
+        state:          ""          // String: current state. ""(progress), "pass", "miss", "exit"
+    };
+    _taskInstances[this._taskName] = this; // register task instance.
+    !taskCount && _update(this, "init");
+}
+```
+
 <a name="Task.prototype.push">
 ## Task.prototype.push
 
 Task#push(value:Any):this は、buffer に buffer.push(value) を行います。
+
+```js
+function Task_push(value) { // @arg Any:
+                            // @ret this:
+                            // @help: Task.push
+    this._.buffer && this._.buffer.push(value);
+    return this;
+}
+```
 
 <a name="Task.prototype.set">
 ## Task.prototype.set
 
 Task#set(key:String, value:Any):this は、buffer に buffer[key] = value を行います。
 
+```js
+function Task_set(key,     // @arg String:
+                  value) { // @arg Any:
+                           // @ret this:
+                           // @help: Task.set
+    this._.buffer && (this._.buffer[key] = value);
+    return this;
+}
+```
+
 <a name="Task.prototype.pass">
 ## Task.prototype.pass
 
 Task#pass():this は、待機成功数を +1 します。待機成功数 が taskCount 以上になると、待機成功で終了し callback を呼びます。
+
+```js
+function Task_pass() { // @ret this:
+                       // @desc: pass a task.
+                       // @help: Task#pass
+    this._.tick && this._.tick(this._taskName);
+    return _update(this, "pass");
+}
+```
 
 <a name="Task.prototype.miss">
 ## Task.prototype.miss
 
 Task#miss():this は、待機失敗数を +1 します。待機失敗数 が missable 以上になると、待機失敗で終了し callback を呼びます。
 
+```js
+function Task_miss() { // @ret this:
+                       // @desc: miss a task.
+                       // @help: Task#miss
+    this._.tick && this._.tick(this._taskName);
+    return _update(this, "miss");
+}
+```
+
 <a name="Task.prototype.exit">
 ## Task.prototype.exit
 
 Task#exit():this は、待機失敗で強制終了し callback を呼びます。
+
+```js
+function Task_exit() { // @ret this:
+                       // @desc: exit the Task.
+                       // @help: Task#eixt
+    return _update(this, "exit");
+}
+```
 
 <a name="Task.prototype.buffer">
 ## Task.prototype.buffer
@@ -56,15 +137,43 @@ Task#exit():this は、待機失敗で強制終了し callback を呼びます�
 Task#buffer():Array/null は、Task 内部バッファの配列を返します。  
 待機が終了し Task#isFinished が true を返す状態(GC実行後)では null を返します。
 
+```js
+function Task_buffer() { // @ret Array/null: task finished is null.
+                         // @help: Task#Buffer
+    return this._.buffer;
+}
+```
+
+
 <a name="Task.prototype.extend">
 ## Task.prototype.extend
 
 Task#extend(count:Integer):this は、taskCount を動的に追加します。
 
+```js
+function Task_extend(count) { // @arg Integer: task count
+                              // @ret this:
+                              // @help: Task#extend
+                              // @desc: extend task count.
+    this._.taskCount += count;
+    return this;
+}
+```
+
 <a name="Task.prototype.message">
 ## Task.prototype.message
 
 Task#message(message:String):this は、待機失敗時の Error オブジェクトの文字列を指定します
+
+```js
+function Task_message(message) { // @arg String: message.
+                                 // @ret this:
+                                 // @desc: set message
+                                 // @help: Task#message
+    this._.message = message;
+    return this;
+}
+```
 
 <a name="Task.prototype.missable">
 ## Task.prototype.missable
@@ -72,11 +181,28 @@ Task#message(message:String):this は、待機失敗時の Error オブジェク
 Task#missable(count:Integer):this は、失敗可能数を追加します。  
 missable のデフォルト値は 0 です。つまり、一度でも [task.miss](#Task.prototype.miss) を呼ぶと待機状態が解除され、待機失敗で終了します。
 
+```js
+function Task_missable(count) { // @arg Integer: missable count
+                                // @ret this:
+                                // @help: Task#missable
+                                // @desc: extend missable count.
+    this._.missableCount += count;
+    return this;
+}
+```
+
 <a name="Task.prototype.isFinished">
 ## Task.prototype.isFinished
 
 Task#isFinished():Boolean は、待機終了状態で true を返します。  
 待機成功、待機失敗のどちらでも true になります。
+
+```js
+function Task_isFinished() { // @ret Boolean: true is finished
+                             // @help: Task#isFinished
+    return this._.state !== "";
+}
+```
 
 <a name="Task.dump">
 ## Task.dump
@@ -86,16 +212,57 @@ filter を指定するとタスク名で情報を絞り込みます。
 
 この関数はデバッグ用です。通常時は呼び出す必要はありません。
 
+```js
+function Task_dump(filter) { // @arg String(= ""): task name filter.
+                             // @ret Object: task info snap shot.
+                             // @help: Task.dump
+                             // @desc: dump snapshot.
+    var rv = {};
+
+    for (var taskName in _taskInstances) {
+        if ( !filter || filter === taskName.split("@")[0] ) {
+            var _ = _taskInstances[taskName]._;
+
+            rv[taskName] = {
+                "junction":     _.junction,
+                "taskCount":    _.taskCount,
+                "missableCount":_.missableCount,
+                "passedCount":  _.passedCount,
+                "missedCount":  _.missedCount,
+                "state":        _.state
+            };
+        }
+    }
+    return JSON.parse( JSON.stringify(rv) ); // dead copy
+}
+```
+
 <a name="Task.drop">
 ## Task.drop
 
 Task.drop():void は、スナップショットを生成するための情報を削除します。  
 この関数はデバッグ用です。通常時は呼び出す必要はありません。
 
+```js
+function Task_drop() { // @help: Task.drop
+                       // @desc: drop snapshot.
+    _taskInstances = {}; // [!] GC
+    _taskCounter   = 0;  // [!] reset counter
+}
+```
+
 <a name="Task.flatten">
 ## Task.flatten
 
 Task.flatten(source:Array):Array は、source に指定された2次元の配列を、新しい1次元の配列に展開し返します。
+
+```js
+function Task_flatten(source) { // @arg Array:
+                                // @ret Array:
+                                // @help: Task#flatten
+    return Array.prototype.concat.apply([], source);
+}
+```
 
 <a name="Task.arraynize">
 ## Task.arraynize
@@ -103,11 +270,30 @@ Task.flatten(source:Array):Array は、source に指定された2次元の配列
 Task.arraynize(source:Array):Array は、source に指定された配列の値を新しい配列にコピーして返します。  
 配列が数値の添字以外の値を持っていた場合は、それらの値をコピーしません。
 
+```js
+function Task_arraynize(source) { // @arg Array:
+                                  // @ret Array:
+                                  // @help: Task#arraynize
+    return Array.prototype.slice.call(source);
+}
+```
+
 <a name="Task.objectize">
 ## Task.objectize
 
 Task.objectize(source:Array):Object は、source に指定された配列の値を新しいオブジェクトにコピーして返します。  
 配列が数値の添字以外の値を持っていた場合は、それらの値をコピーします。
+
+```js
+function Task_objectize(source) { // @arg Array:
+                                  // @ret Object:
+                                  // @help: Task#objectize
+    return Object.keys(source).reduce(function(result, key) {
+        result[key] = source[key];
+        return result;
+    }, {});
+}
+```
 
 <a name="Task.run">
 ## Task.run
