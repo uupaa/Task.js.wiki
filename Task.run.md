@@ -2,6 +2,8 @@
 
 [Task.run](#Task.run) は、 [Task][] の機能を組み合わせ、複数のタスク(関数)の待ち合わせや合流といった、ソースコードを読むだけでは把握しづらい複雑な動作を、見たままのシンプルな形で記述できるようにしたものです。
 
+こちらの[スライド][] もご覧ください。
+
 <a name="Task.run">
 ## Task.run
 
@@ -190,3 +192,4 @@ var junction = Task.run("task_a > task_b + task_c > task_d", {
 [Task]: https://github.com/uupaa/Task.js/wiki/Task
 [task.pass()]: https://github.com/uupaa/Task.js/wiki/Task#wiki-taskprototypepass
 [task.miss()]: https://github.com/uupaa/Task.js/wiki/Task#wiki-taskprototypemiss
+[スライド]: http://uupaa.github.io/Task.js/slide/#/
