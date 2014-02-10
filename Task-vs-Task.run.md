@@ -1,4 +1,4 @@
-## Task.run vs Task
+## Task vs Task.run 
 
 [Task.run][] は [Task][] の機能を利用して実現しているため、  
 (原理的には) [Task.run][] を使わずに、以下のコードと同様の処理を手書きする事が可能です。
