@@ -22,41 +22,36 @@ taskRoute には、 `"task1 > task2 + task3 > 1000 > task4"` のようにタス�
 function Task_run(taskRoute, // @arg String: route setting. "a > b + c > d"
                   taskMap,   // @arg TaskMapObject/TaskMapArray: { a:fn, b:fn, c:fn, d:fn }, [fn, ...]
                   callback,  // @arg Function/Junction: callback(err:Error, buffer:Array)
-                  options) { // @arg Object(= {}): { args, name, buffer }
-                             //       options.args   - Object(= {}): task arguments.
+                  options) { // @arg Object(= {}): { arg, name, buffer }
+                             //       options.arg    - Any(= null): task argument.
                              //       options.name   - String(= "Task.run"): junction task name.
                              //       options.buffer - Array(= []): shared buffer.
                              // @ret Task: Junction
                              // @help: Task.run
+    options = options || {};
+
+    var arg    = options["arg"]    || null;
+    var name   = options["name"]   || "Task.run";
+    var buffer = options["buffer"] || (callback instanceof Task ? callback["buffer"]() : []); // Junction -> Buffer share
+
     var line = null;
 
     // parse("a > b + c > d") -> [  ["a"],   ["b", "c"],    ["d"]   ]
     //                               ~~~      ~~~  ~~~       ~~~      <--- task  (4 tasks)
     //                              ~~~~~    ~~~~~~~~~~     ~~~~~     <--- group (3 groups)
-    //                           ~~~~~~~~~~~-~~~~~~~~~~~~~~~~~~~~~~~~ <--- line (serialized task group)
+    //                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- line  (serialized task group)
     if (taskRoute) {
-        line = JSON.parse("[[" + taskRoute.replace(/\+/g, ",").               // "a > b , c > d"
-                                           replace(/>/g, "],[").              // "a ],[ b , c ],[ d"
-                                           replace(/(\w+)/g, '"$1"') + "]]"); // '"a" ],[ "b" , "c" ],[ "d"'
+        line = JSON.parse("[[" +  taskRoute.replace(/\+/g, ",").               // "a > b , c > d"
+                                            replace(/>/g, "],[").              // "a ],[ b , c ],[ d"
+                                            replace(/(\w+)/g, '"$1"') + "]]"); // '"a" ],[ "b" , "c" ],[ "d"'
     } else {
         line = JSON.parse('[["' + Object.keys(taskMap).join('"],["') + '"]]');
     }
 
-//{@assert
-    if ( !_validate(line, taskMap) ) {
-        return callback( new TypeError("invalid Task.run(taskRoute)") );
-    }
-//}@assert
-
-    options = options || {};
-
-    var args   = options["args"]   || {};
-    var name   = options["name"]   || "Task.run";
-    var buffer = options["buffer"] || (callback instanceof Task ? callback["buffer"]() : []); // Junction -> Buffer share
-
     var junction = new Task(line.length, callback, { "name": name, "buffer": buffer });
+    var param = { junction: junction, line: line, index: 0, taskMap: taskMap, arg: arg };
 
-    _nextGroup(junction, line, 0, taskMap, args);
+    _nextGroup(param);
     return junction;
 }
 ```
