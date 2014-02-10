@@ -180,7 +180,7 @@ var junction = Task.run("task_a > task_b + task_c > task_d", {
 
 こちらも合わせてご覧ください
 
-- [Task.run vs Task](More)
+- [Task.run vs Task](Task-vs-Task.run)
 
 
 [Task.js]: https://github.com/uupaa/Task.js/wiki/Task
