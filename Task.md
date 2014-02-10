@@ -90,6 +90,23 @@ function Task_set(key,     // @arg String:
 }
 ```
 
+<a name="Task.prototype.done">
+## Task.prototype.done
+
+Task#done(err:Error/null):this は、err が Error オブジェクトなら task.message(err.message).miss() として機能し、err を指定しないか falsy な値(false, 0, "", undefined)なら、task.pass() として機能します。
+
+```js
+function Task_done(err) { // @arg Error/null:
+                          // @return this:
+                          // @desc: err  is call Task#message(err.message).miss(),
+                          //        null is call Task#pass().
+                          // @help: Task#done
+    err instanceof Error && this.message(err.message);
+    return err ? this["miss"]()
+               : this["pass"]();
+}
+```
+
 <a name="Task.prototype.pass">
 ## Task.prototype.pass
 
