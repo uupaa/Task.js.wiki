@@ -90,7 +90,6 @@ function Task_set(key,     // @arg String:
 }
 ```
 
-<a id="wiki-taskprototypedone" name="Task.prototype.done">
 ## Task.prototype.done
 
 Task#done(err:Error/null):this は、err が Error オブジェクトなら task.message(err.message).miss() として機能し、err を指定しないか falsy な値(false, 0, "", undefined)なら、task.pass() として機能します。
