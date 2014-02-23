@@ -26,12 +26,10 @@ callback(err:Error, buffer:Array) の err には待機成功で null が、失�
 | options.buffer | Array | `[]` | [task.push](#Task.prototype.push), [task.set](#Task.prototype.set) の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
 
 ```js
-
 function Task(taskCount, // @arg Integer: task count, value from 1.
-              callback,  // @arg Function/Junction: task finished callback or Junction.
-                         //            callback(err:Error, buffer:Array)
+              callback,  // @arg Function/Junction: callback(err:Error, buffer:Array)
               options) { // @arg Object(= {}): { tick, name, buffer }
-                         //        options.tick   - Function(= null): tick(on progress) callback. tick(taskName)
+                         //        options.tick   - Function(= null): tick(taskName) callback.
                          //        options.name   - String(= "anonymous"): task name.
                          //        options.buffer - Array(= []): buffer.
                          // @desc: Counter based task executor.
@@ -53,11 +51,14 @@ function Task(taskCount, // @arg Integer: task count, value from 1.
         missableCount:  0,          // Integer: number of missable count.
         passedCount:    0,          // Integer: Task#pass() called count.
         missedCount:    0,          // Integer: Task#miss() called count.
-        message:        "",         // String: new Error(message)
+        message:        "Error: " + this._taskName,
+                                    // String: new Error(message)
         state:          ""          // String: current state. ""(progress), "pass", "miss", "exit"
     };
     _taskInstances[this._taskName] = this; // register task instance.
-    !taskCount && _update(this, "init");
+    if (!taskCount) {
+        _update(this, "init");
+    }
 }
 ```
 
@@ -70,7 +71,9 @@ Task#push(value:Any):this は、buffer に buffer.push(value) を行います。
 function Task_push(value) { // @arg Any:
                             // @ret this:
                             // @help: Task.push
-    this._.buffer && this._.buffer.push(value);
+    if (this._.buffer) {
+        this._.buffer.push(value);
+    }
     return this;
 }
 ```
@@ -85,7 +88,9 @@ function Task_set(key,     // @arg String:
                   value) { // @arg Any:
                            // @ret this:
                            // @help: Task.set
-    this._.buffer && (this._.buffer[key] = value);
+    if (this._.buffer) {
+        this._.buffer[key] = value;
+    }
     return this;
 }
 ```
@@ -97,12 +102,16 @@ Task#done(err:Error/null):this は、err が Error オブジェクトなら task
 ```js
 function Task_done(err) { // @arg Error/null:
                           // @return this:
-                          // @desc: err  is call Task#message(err.message).miss(),
-                          //        null is call Task#pass().
+                          // @desc:  err is call Task#message(err.message).miss()
+                          //        !err is call Task#pass()
                           // @help: Task#done
-    err instanceof Error && this.message(err.message);
-    return err ? this["miss"]()
-               : this["pass"]();
+    var miss = err instanceof Error;
+
+    if (miss) {
+        this["message"](err["message"]);
+    }
+    return miss ? this["miss"]()
+                : this["pass"]();
 }
 ```
 
@@ -113,9 +122,11 @@ Task#pass():this は、待機成功数を +1 します。待機成功数 が tas
 
 ```js
 function Task_pass() { // @ret this:
-                       // @desc: pass a task.
+                       // @desc: pass a user task.
                        // @help: Task#pass
-    this._.tick && this._.tick(this._taskName);
+    if (this._.tick) {
+        this._.tick(this._taskName); // tick callback(taskName)
+    }
     return _update(this, "pass");
 }
 ```
@@ -127,9 +138,11 @@ Task#miss():this は、待機失敗数を +1 します。待機失敗数 が mis
 
 ```js
 function Task_miss() { // @ret this:
-                       // @desc: miss a task.
+                       // @desc: miss a user task.
                        // @help: Task#miss
-    this._.tick && this._.tick(this._taskName);
+    if (this._.tick) {
+        this._.tick(this._taskName); // tick callback(taskName)
+    }
     return _update(this, "miss");
 }
 ```
@@ -179,14 +192,15 @@ function Task_extend(count) { // @arg Integer: task count
 <a name="Task.prototype.message">
 ## Task.prototype.message
 
-Task#message(message:String):this は、待機失敗時の Error オブジェクトの文字列を指定します
+Task#message(message:Error/String):this には、待機失敗時の Error オブジェクトの文字列を指定します。  
+Error オブジェクトを渡すと、message.message を文字列として取り出し設定します。
 
 ```js
-function Task_message(message) { // @arg String: message.
+function Task_message(message) { // @arg Error/String: message.
                                  // @ret this:
                                  // @desc: set message
                                  // @help: Task#message
-    this._.message = message;
+    this._.message = message["message"] || message;
     return this;
 }
 ```
@@ -194,7 +208,7 @@ function Task_message(message) { // @arg String: message.
 <a name="Task.prototype.missable">
 ## Task.prototype.missable
 
-Task#missable(count:Integer):this は、失敗可能数を追加します。  
+Task#missable(count:Integer):this は、失敗可能な数を追加します。  
 missable のデフォルト値は 0 です。つまり、一度でも [task.miss](#Task.prototype.miss) を呼ぶと待機状態が解除され、待機失敗で終了します。
 
 ```js
@@ -211,7 +225,7 @@ function Task_missable(count) { // @arg Integer: missable count
 ## Task.prototype.isFinished
 
 Task#isFinished():Boolean は、待機終了状態で true を返します。  
-待機成功、待機失敗のどちらでも true になります。
+待機中は false になり、待機終了(成功、失敗)で true になります。
 
 ```js
 function Task_isFinished() { // @ret Boolean: true is finished
