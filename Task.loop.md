@@ -114,6 +114,24 @@ Task.loop は、同期ループを非同期ループに書き直すために作�
 - 深い部分の同期ループを、非同期ループに変更する必要があるが、上から下まで全てを非同期に変換するのは大変つらい
 - Promises を使って書き直すとなると、コードの構造から大きく変える必要がある
 
+<style>
+.flexbox {
+    width: 100%;
+    display: -webkit-box;
+    display: -moz-box;
+    display: -ms-box;
+    display: -o-box;
+    display: flexbox;
+}
+.flexbox>pre.code:nth-child(1) {
+    min-width: 50%;
+}
+.flexbox>pre.code:nth-child(2) {
+    min-width: 50%;
+}
+</style>
+
+
 ```js
 // 元のコード(同期ループ)
     var object = { a: 1, b: 2, c: 3, d: 4 };
@@ -137,6 +155,7 @@ Task.loop は、同期ループを非同期ループに書き直すために作�
         }
     }
 ```
+
 
 
 ```js
