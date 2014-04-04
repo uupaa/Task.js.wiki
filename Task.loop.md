@@ -104,7 +104,7 @@ key:2, valye:z
 success
 ```
 
-## Task.loop の用途
+## HOW TO USE Task.loop 
 
 Task.loop は、同期ループを非同期ループに書き直すために作られました。
 
