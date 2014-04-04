@@ -173,18 +173,3 @@ M       function fn4(key, value, task) {
         }
     }
 ```
-
-
-
-## 2 column test
-
-
-```js
-a
-```
-
-
-```js
-b
-```
-
