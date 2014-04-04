@@ -195,12 +195,22 @@ b
 
 ----
 
-<span>
+<span id="aa">
+<span id="bb">
 
 ```js
-
+function hoge();
 
 ```
-</span>
+
+</span><span id="cc">
+
+```js
+function hoge();
+
+```
+
+
+</span></span>
 
 
