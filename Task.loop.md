@@ -176,5 +176,19 @@ M       function fn4(key, value, task) {
 
 
 
+## 2 column test
 
+<div id="a">
+<div id="b">
 
+```js
+a
+```
+
+</div><div id="c">
+
+```js
+b
+```
+
+</div></div>
