@@ -284,7 +284,9 @@ function Task_drop() { // @help: Task.drop
 <a name="Task.flatten">
 ## Task.flatten
 
-Task.flatten(source:Array):Array は、source に指定された2次元の配列を、新しい1次元の配列に展開し返します。
+Task.flatten(source:Array):Array は、source に配列の次元数を1つ下げた新しい配列を返します。
+
+3次元の配列を、新しい2次元の配列に展開し、2次元の配列を、新しい1次元の配列に展開します。
 
 ```js
 function Task_flatten(source) { // @arg Array:
@@ -292,6 +294,37 @@ function Task_flatten(source) { // @arg Array:
                                 // @help: Task#flatten
     return Array.prototype.concat.apply([], source);
 }
+```
+
+```js
+var buffer = [0, 3, [2, 4, [5, 7]]]; // 3次元配列を含む配列
+buffer.one = 1;
+buffer.two = 2;
+
+// 2次元配列が1次元配列に、3次元配列が2次元配列になります
+console.log( JSON.stringify(Task.flatten(buffer), null, 2) );
+[
+  0,
+  3,
+  2,
+  4,
+  [
+    5,
+    7
+  ]
+]
+
+// 3次元配列を2回処理すると、フラットな1次元配列になります
+console.log( JSON.stringify( Task.flatten( Task.flatten(buffer) ), null, 2) );
+
+[
+  0,
+  3,
+  2,
+  4,
+  5,
+  7
+]
 ```
 
 <a name="Task.arraynize">
@@ -307,6 +340,20 @@ function Task_arraynize(source) { // @arg Array:
     return Array.prototype.slice.call(source);
 }
 ```
+
+```js
+var buffer = [0, 3];
+buffer.one = 1;
+buffer.two = 2;
+
+console.log( JSON.stringify(Task.arraynize(buffer), null, 2) );
+
+[
+  0,
+  3
+]
+```
+
 
 <a name="Task.objectize">
 ## Task.objectize
@@ -325,6 +372,21 @@ function Task_objectize(source) { // @arg Array:
 }
 ```
 
+```js
+var buffer = [0, 3];
+buffer.one = 1;
+buffer.two = 2;
+
+console.log( JSON.stringify(Task.objectize(buffer), null, 2) );
+
+{
+  "0": 0,
+  "1": 3,
+  "one": 1,
+  "two": 2
+}
+```
+
 <a name="Task.run">
 ## Task.run
 
@@ -334,5 +396,88 @@ taskRoute に指定されたユーザタスク名をパースし、taskMap に�
 [Task.run][] を参照してください。
 
 
+```js
+function Task_run(taskRoute, // @arg String: route setting. "a > b + c > d"
+                  taskMap,   // @arg TaskMapObject/TaskMapArray: { a:fn, b:fn, c:fn, d:fn }, [fn, ...]
+                             //             fn(task:Task, arg:Any, groupIndex:Integer):void
+                  callback,  // @arg Function/Junction: finished callback. callback(err:Error, buffer:Array)
+                  options) { // @arg Object(= {}): { arg, name, buffer }
+                             //       options.arg    - Any(= null): task argument.
+                             //       options.name   - String(= "Task.run"): junction task name.
+                             //       options.buffer - Array(= []): shared buffer.
+                             // @ret Task: Junction
+                             // @help: Task.run
+    options = options || {};
+
+    var arg    = options["arg"]    || null;
+    var name   = options["name"]   || "Task.run";
+    var buffer = options["buffer"] || (callback instanceof Task ? callback["buffer"]() : []); // Junction -> Buffer share
+    var line   = null;
+
+    // parse("a > b + c > d") -> [  ["a"],   ["b", "c"],    ["d"]   ]
+    //                               ~~~      ~~~  ~~~       ~~~      <--- 4 user tasks
+    //                              ~~~~~    ~~~~~~~~~~     ~~~~~     <--- 3 user task groups
+    //                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- line (serialized task group)
+    if (taskRoute) {
+        line = JSON.parse("[[" +  taskRoute.replace(/\+/g, ",").               // "a > b , c > d"
+                                            replace(/>/g, "],[").              // "a ],[ b , c ],[ d"
+                                            replace(/(\w+)/g, '"$1"') + "]]"); // '"a" ],[ "b" , "c" ],[ "d"'
+    } else {
+        line = JSON.parse('[["' + Object.keys(taskMap).join('"],["') + '"]]');
+    }
+
+//{@assert
+    if (line.length > 1000) {
+        throw new TypeError("Too many user tasks. Task.run(taskRoute)");
+    }
+    if ( !_validateTaskMap(line, taskMap) ) {
+        throw new TypeError("Invalid user task. Task.run(taskRoute, taskMap)");
+    }
+//}@assert
+
+    var junction = new Task(line.length, callback, { "name": name, "buffer": buffer });
+    var param = { junction: junction, line: line, groupIndex: 0, taskMap: taskMap, arg: arg };
+
+    _nextGroup(param);
+    return junction;
+}
+```
+
+
+<a name="Task.loop">
+## Task.loop
+
+Task.loop(object:String, taskMap:TaskMapObject/TaskMapArray, options:Object = {}):Task は、
+taskRoute に指定されたユーザタスク名をパースし、taskMap に指定されたユーザタスクを実行します。
+
+[Task.loop][] を参照してください。
+
+```js
+function Task_loop(source,    // @arg Object/Array: for loop and for-in loop data. [1, 2, 3], { a: 1, b: 2, c: 3 }
+                   tick,      // @arg Function: tick callback function. tick(task:Task, key:String, source:Object/Array):void
+                   callback,  // @arg Function/Junction: finished callback(err:Error, buffer:Array)
+                   options) { // @arg Object(= {}): { arg, name, buffer }
+                              //       options.arg    - Any(= null): task argument.
+                              //       options.name   - String(= "Task.loop"): junction task name.
+                              //       options.buffer - Array(= []): shared buffer.
+                              // @ret Task: Junction
+                              // @help: Task.loop
+    var keys = Object.keys(source);
+    var taskRoute = new Array(keys.length + 1).join("_").split("").join(">"); // "_>_>_ ..."
+    var taskMap = {
+            "_": function(task, arg, groupIndex) {
+                tick(task, keys[groupIndex], source);
+            }
+        };
+
+    options = options || {};
+    options["name"] = options["name"] || "Task.loop";
+
+    return Task_run(taskRoute, taskMap, callback, options);
+}
+```
+
+
 [スライド]: http://uupaa.github.io/Task.js/slide/#/
 [Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
+[Task.loop]: https://github.com/uupaa/Task.js/wiki/Task.loop
