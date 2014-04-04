@@ -178,39 +178,13 @@ M       function fn4(key, value, task) {
 
 ## 2 column test
 
-<div id="a">
-<div id="b">
 
 ```js
 a
 ```
 
-</div><div id="c">
 
 ```js
 b
 ```
-
-</div></div>
-
-----
-
-<span id="aa">
-<span id="bb">
-
-```js
-function hoge();
-
-```
-
-</span><span id="cc">
-
-```js
-function hoge();
-
-```
-
-
-</span></span>
-
 
