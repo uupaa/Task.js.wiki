@@ -33,6 +33,8 @@ function Task_loop(source,    // @arg Object/Array: for loop and for-in loop dat
 }
 ```
 
+### for in Object (success)
+
 ```js
 var source = { a: 1, b: 2, c: 3 };
 
@@ -44,7 +46,7 @@ function tick(task, key, source) {
 }
 
 function callback(err, buffer) {
-    console.log(err ? "error" : "done");
+    console.log(err ? "error" : "success");
 }
 ```
 
@@ -52,8 +54,10 @@ function callback(err, buffer) {
 key:a, value:1
 key:b, value:2
 key:c, value:3
-done
+success
 ```
+
+### for in Object (error stop)
 
 ```js
 var source = { a: 1, b: 2, c: 3 };
@@ -66,7 +70,7 @@ function tick(task, key, source) {
 }
 
 function callback(err, buffer) {
-    console.log(err ? "error" : "done");
+    console.log(err ? "error" : "success");
 }
 ```
 
@@ -75,4 +79,98 @@ key:a, value:1
 key:b, value:2
 error
 ```
+
+### for in array (success)
+
+```js
+var source = [ "x", "y", "z" ];
+
+Task.loop(source, tick, callback)
+
+function tick(task, key, source) {
+    console.log("key:" + key + ", value:" + source[key]);
+    task.pass();
+}
+
+function callback(err, buffer) {
+    console.log(err ? "error" : "success");
+}
+```
+
+```js
+key:0, value:x
+key:1, value:y
+key:2, valye:z
+success
+```
+
+## Task.loop の用途
+
+Task.loop は、同期ループを非同期ループに書き直すために作られました。
+
+たとえば、このようなケースで Task.loop が生きてきます。
+
+- 全ての処理が一本道の同期処理で api( api( api() ) ) のように書かれている
+- 深い部分の同期ループを、非同期ループに変更する必要があるが、上から下まで全てを非同期に変換するのは大変つらい
+- Promises を使って書き直すとなると、コードの構造から大きく変える必要がある
+
+```js
+// 元のコード(同期ループ)
+    var object = { a: 1, b: 2, c: 3, d: 4 };
+
+    fn1();
+    console.log("ok");
+
+    function fn1(object) {
+        fn2(object);
+
+        function fn2(object) {
+            fn3(object);
+        }
+        function fn3(object) {
+            for (var key in object) {
+                fn4(key, object[key]);
+            }
+        }
+        function fn4(key, value) {
+            console.log(key, value);
+        }
+    }
+```
+
+
+```js
+// Task.loop を使ったコード(同期ループ → 非同期同期ループ に書き換え)
+    var object = { a: 1, b: 2, c: 3, d: 4 };
++   var junction = new Task(1, function() {
++           console.log("ok");
++       });
+
+    fn1();
+-   console.log("ok");
+
+M   function fn1(object, junction) {
+M       fn2(object, junction);
+
+M       function fn2(object, junction) {
+M           fn3(object, junction);
+        }
+M       function fn3(object, junction) {
+-           for (var key in object) {
+-               fn4(key, object[key]);
+-           }
++           Task.loop(object, function tick(task, key, object) { 
++               fn4(key, object[key], task);
++           }, junction);
+        }
+M       function fn4(key, value, task) {
+            console.log(key, value);
++           task.pass();
+        }
+    }
+```
+
+
+
+
 
