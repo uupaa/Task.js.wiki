@@ -1,4 +1,3 @@
-
 ## Task.loop について 
 
 Task.loop は、同期ループをできるだけ原型を保ったまま非同期ループに書き直すために作られました。
@@ -98,6 +97,7 @@ function callback(err, buffer) {
 ```
 
 ```js
+// 待機成功で終了
 Task.loop(source, tick1, callback);
 
 > key:0, value:x
