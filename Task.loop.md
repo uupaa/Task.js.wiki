@@ -11,8 +11,8 @@ Task.loop は、同期ループをできるだけ原型を保ったまま非同�
 
 Task.loop(source:Object/Array, tick:Function, callback:Function/Task, options:Object = {}):Task は、Object.keys(source) が返す配列(`[key, ...]`)をもとにループし、tick(task:Task, key:String, source:Object/Array):void を順番に呼び出します。  
 
-tick 関数の内部で task.pass() を呼ぶと、ループが進行します。  
-task.miss() を呼ぶとループを中断することができます。 
+tick 関数の内部で task.pass() を実行すると、ループが進行します。  
+task.miss() を実行するとループを中断することができます。 
 
 ```js
 function Task_loop(source,    // @arg Object/Array: for loop and for-in loop data. [1, 2, 3], { a: 1, b: 2, c: 3 }
