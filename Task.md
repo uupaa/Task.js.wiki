@@ -221,6 +221,26 @@ function Task_missable(count) { // @arg Integer: missable count
 }
 ```
 
+<a name="Task.prototype.state">
+## Task.prototype.state
+
+Task#state():String は、現在の状態を文字列で返します。
+
+| Task#state() | Task#isFinished() | 状態    |
+|--------------|-------------------|---------|
+| ""           | flase             | 待機中  |
+| "pass"       | true              | 待機成功で終了 |
+| "miss"       | true              | 待機失敗で終了 |
+| "exit"       | true              | 待機失敗で終了 |
+
+```js
+function Task_state() { // @ret String: task state "" / "pass" / "miss" / "exit"
+                        // @help: Task#state
+                        // @desc: get state
+    return this._.state;
+}
+```
+
 <a name="Task.prototype.isFinished">
 ## Task.prototype.isFinished
 
