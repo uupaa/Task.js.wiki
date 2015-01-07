@@ -486,6 +486,5 @@ function Task_loop(source,    // @arg Object/Array: for loop and for-in loop dat
 ```
 
 
-[スライド]: http://uupaa.github.io/Task.js/slide/#/
 [Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
 [Task.loop]: https://github.com/uupaa/Task.js/wiki/Task.loop
