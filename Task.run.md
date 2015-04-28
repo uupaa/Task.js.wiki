@@ -2,9 +2,11 @@
 
 [Task.run](#Task.run) は、 [Task][] の機能を組み合わせ、複数のタスク(関数)の待ち合わせや合流といった、ソースコードを読むだけでは把握しづらい複雑な動作を、見たままのシンプルな形で記述できるようにしたものです。
 
-こちらの[スライド][] もご覧ください。
+こちらの情報も参照してください
 
-<a name="Task.run">
+- [Task vs Task.run](Task-vs-Task.run)
+- [スライド][]
+
 ## Task.run
 
 Task.run(taskRoute:String, taskMap:TaskMapObject/TaskMapArray, callback:Function/Junction,         options:Object = {}):Task は、 taskRoute に指定された文字列からタスクを呼び出す順番を決定した後に taskMap が持つタスクを呼び出し、全タスクの完了で callback を呼び出します。
@@ -176,11 +178,7 @@ var junction = Task.run("task_a > task_b + task_c > task_d", {
        //////////////
 ```
 
-# 関連情報
 
-こちらも合わせてご覧ください
-
-- [Task vs Task.run](Task-vs-Task.run)
 
 
 [Task.js]: https://github.com/uupaa/Task.js/wiki/Task
