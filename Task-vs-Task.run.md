@@ -71,4 +71,4 @@ Task.run を使わず、Task で記述した例です。
 ```
 
 [Task]: https://github.com/uupaa/Task.js/wiki/Task
-[Task.run]: https://github.com/uupaa/TaskRunner.js/wiki/TaskRunner#taskrun
+[Task.run]: https://github.com/uupaa/Task.js/wiki/TaskRun
