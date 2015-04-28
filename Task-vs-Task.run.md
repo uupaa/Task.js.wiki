@@ -1,7 +1,14 @@
 ## Task vs Task.run 
 
-[Task.run][] は [Task][] の機能を利用して実現しているため、  
-(原理的には) [Task.run][] を使わずに、以下のコードと同様の処理を手書きする事が可能です。
+[Task.run][] は、[Task][] の機能を活用することで実現しています。Task.run を使うとコードがシンプルになり見通しが大きく改善します。
+  
+このエントリでは、一連のタスク(`task_a を実行し、task_a が終了したら task_b と task_c を並列に実行し、それらが終了しだい task_d を実行する`)ケースを、
+Task.run でコーディングした場合(Code A)と、 Task.run を使わずにコーディングした場合(Code B)を例に、
+Task.run のメンテナンスビリティの良さを示します。
+
+## Code A
+
+Task.run で記述した例です。
 
 ```js
     var sharedBuffer = [];
@@ -16,7 +23,9 @@
     }, { buffer: sharedBuffer });
 ```
 
-実際にやってみると、これぐらいのボリュームになるでしょうか。
+## Code B
+
+Task.run を使わず、Task で記述した例です。
 
 ```js
     var sharedBuffer = [];
@@ -61,11 +70,5 @@
     taskMap.task_a(taskGroup1);
 ```
 
-このように書いてしまうと、コードの意味を追うのに時間がかかりますし、仕様の改変やメンテナンスもできなくなります。  
-Task.run を活用すると、このようなコードを書く必要がなくなります。
-
-ぜひ、シンプルなコード書くように心がけて下さい。
-
-[Task.js]: https://github.com/uupaa/Task.js/wiki/Task
 [Task]: https://github.com/uupaa/Task.js/wiki/Task
-[Task.run]: https://github.com/uupaa/TaskRunner.js/wiki/TaskRunner#wiki-taskrun
+[Task.run]: https://github.com/uupaa/TaskRunner.js/wiki/TaskRunner#taskrun
