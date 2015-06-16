@@ -1,4 +1,53 @@
-## Task
+# API
+
+Task オブジェクトは WebModule 名前空間に配置されています。  
+利用時は `window.WebModule.Task.xxx` と記述してください。
+
+```js
+Task["prototype"] = {
+    "constructor":  Task,           // new Task(tackCount:Integer, callback:Function|Task = null, options:Object = {})
+    // --- buffer accessor ---
+    "pop":          Task_pop,       // Task#pop():Any|undefined
+    "push":         Task_push,      // Task#push(value:Any):this
+    "shift":        Task_shift,     // Task#shift():Any|undefined
+    "unshift":      Task_unshift,   // Task#unshift(value:Any):this
+    "set":          Task_set,       // Task#set(key:String, value:Any):this
+    // --- flow state ---
+    "done":         Task_done,      // Task#done(err:Error|null):this
+    "pass":         Task_pass,      // Task#pass():this
+    "miss":         Task_miss,      // Task#miss():this
+    "exit":         Task_exit,      // Task#exit():this
+    // --- closure function ---
+    "passfn":       Task_passfn,    // Task#passfn():TaskPassClosureFunction
+    "missfn":       Task_missfn,    // Task#missfn():TaskMissClosureFunction
+    // --- utility ---
+    "state":        Task_state,     // Task#state():String
+    "buffer":       Task_buffer,    // Task#buffer():Array|null
+    "extend":       Task_extend,    // Task#extend(count:Integer):this
+    "message":      Task_message,   // Task#message(message:Error|String):this
+    "missable":     Task_missable,  // Task#missable(count:Integer):this
+    "isFinished":   Task_isFinished // Task#isFinished():Boolean
+};
+Task["dump"]      = Task_dump;      // Task.dump(filter:String = ""):Object
+Task["clear"]     = Task_clear;     // Task.clear():void
+Task["drop"]      = Task_clear;     // [DEPRECATED] Task.drop():void
+Task["flatten"]   = Task_flatten;   // Task.flatten(source:Array):Array
+Task["arraynize"] = Task_arraynize; // Task.arraynize(source:Array):Array
+Task["objectize"] = Task_objectize; // Task.objectize(source:Array):Object
+
+// --- task runner ---
+Task["run"]       = Task_run;       // Task.run(taskPlan:String,
+                                    //          taskMap:TaskMapObject|TaskMapArray,
+                                    //          callback:Function|Task = null,
+                                    //          options:Object = {}):Task
+Task["loop"]      = Task_loop;      // Task.loop(source:Object|Array,
+                                    //           tick:Function,
+                                    //           callback:Function|Task = null,
+                                    //           options:Object = {}):Task
+```
+
+
+## new Task
 
 var task = new Task(taskCount:Integer, callback:Function/Junction, options) は、[task.pass](#Task.prototype.pass) が taskCount 以上呼ばれるまで待機し、待機終了で callback を呼びます。
 
