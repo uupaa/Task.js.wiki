@@ -4,536 +4,251 @@ Task オブジェクトは WebModule 名前空間に配置されています。
 利用時は `window.WebModule.Task.xxx` と記述してください。
 
 ```js
-Task["prototype"] = {
-    "constructor":  Task,           // new Task(tackCount:Integer, callback:Function|Task = null, options:Object = {})
-    // --- buffer accessor ---
-    "pop":          Task_pop,       // Task#pop():Any|undefined
-    "push":         Task_push,      // Task#push(value:Any):this
-    "shift":        Task_shift,     // Task#shift():Any|undefined
-    "unshift":      Task_unshift,   // Task#unshift(value:Any):this
-    "set":          Task_set,       // Task#set(key:String, value:Any):this
+Task["prototype"] = Object.create(Task, {
+    "constructor":  { "value": Task      }, // new Task(taskName:String, taskCount:UINT16, callback:Function|Task = null, tick:Function = null):Task
     // --- flow state ---
-    "done":         Task_done,      // Task#done(err:Error|null):this
-    "pass":         Task_pass,      // Task#pass():this
-    "miss":         Task_miss,      // Task#miss():this
-    "exit":         Task_exit,      // Task#exit():this
+    "done":         { "value": Task_done }, // Task#done(err:Error|null):void
+    "pass":         { "value": Task_pass }, // Task#pass():void
+    "miss":         { "value": Task_miss }, // Task#miss():void
+    "exit":         { "value": Task_exit }, // Task#exit():void
+    // --- accessor ---
+    "name":         { "get": function()  { ... } }, // Task#name:String
+    "error":        { "set": function(v) { ... } }, // Task#error:Error
+    "state":        { "get": function()  { ... } }, // Task#state:String - ""(in progress), "pass", "miss", "exit"
+    "buffer":       { "get": function()  { ... },   // Task#buffer:Array|Any
+                      "set": function(v) { ... } },
+    "extend":       { "set": function(v) { ... } }, // Task#extend:UINT16
+    "missable":     { "set": function(v) { ... } }, // Task#missable:UINT16
+    "finished":     { "get": function()  { ... } }, // Task#finished:Boolean
     // --- closure function ---
-    "passfn":       Task_passfn,    // Task#passfn():TaskPassClosureFunction
-    "missfn":       Task_missfn,    // Task#missfn():TaskMissClosureFunction
-    // --- utility ---
-    "state":        Task_state,     // Task#state():String
-    "buffer":       Task_buffer,    // Task#buffer():Array|null
-    "extend":       Task_extend,    // Task#extend(count:Integer):this
-    "message":      Task_message,   // Task#message(message:Error|String):this
-    "missable":     Task_missable,  // Task#missable(count:Integer):this
-    "isFinished":   Task_isFinished // Task#isFinished():Boolean
-};
-Task["dump"]      = Task_dump;      // Task.dump(filter:String = ""):Object
-Task["clear"]     = Task_clear;     // Task.clear():void
-Task["drop"]      = Task_clear;     // [DEPRECATED] Task.drop():void
-Task["flatten"]   = Task_flatten;   // Task.flatten(source:Array):Array
-Task["arraynize"] = Task_arraynize; // Task.arraynize(source:Array):Array
-Task["objectize"] = Task_objectize; // Task.objectize(source:Array):Object
-
-// --- task runner ---
-Task["run"]       = Task_run;       // Task.run(taskPlan:String,
-                                    //          taskMap:TaskMapObject|TaskMapArray,
-                                    //          callback:Function|Task = null,
-                                    //          options:Object = {}):Task
-Task["loop"]      = Task_loop;      // Task.loop(source:Object|Array,
-                                    //           tick:Function,
-                                    //           callback:Function|Task = null,
-                                    //           options:Object = {}):Task
+    "passfn":       { "get": function()  { ... } }, // Task#passfn:TaskPassClosureFunction
+    "missfn":       { "get": function()  { ... } }, // Task#missfn:TaskMissClosureFunction
+});
+Task["dump"] = function() { ... }; // Task.dump():TaskSnapShotSet
+Task["drop"] = function() { ... }; // Task.drop():void
 ```
 
 
 ## new Task
 
-var task = new Task(taskCount:Integer, callback:Function/Junction, options) は、[task.pass](#Task.prototype.pass) が taskCount 以上呼ばれるまで待機し、待機終了で callback を呼びます。
+var task = new Task(taskName:String, taskCount:UINT16, callback:Function|Task = null, tick:Function = null) は、合流ポイントを作成し、[task.pass](#taskprototypepass) が taskCount 以上呼ばれるまで待機します。待機終了で callback を呼びます。
 
-[task.miss](#Task.prototype.miss) を呼ぶと、待機失敗で callback を呼びます。
+taskName にはタスク名を指定します。自由に指定できます。
 
-callback(err:Error, buffer:Array) の err には待機成功で null が、失敗で Errorオブジェクトが格納されています。  
-[task.push](#Task.prototype.push) や [task.set](#Task.prototype.set) で設定した値が buffer に格納されています。
+[task.miss](#taskprototypemiss) が1度呼ばれると、待機失敗で callback を呼びます。
 
-| options | type | 初期値 | 機能 |
-|-------------|------|-----|-------|
-| options.tick | Function | null | [task.pass](#Task.prototype.pass), [task.miss](#Task.prototype.miss) が呼ばれる度にコールバックする関数を指定します |
-| options.name | String | "anonymous" | タスク名を指定します。タスク名を指定すると、 [Task.dump](#Task.dump) で絞込ができるようになります |
-| options.buffer | Array | `[]` | [task.push](#Task.prototype.push), [task.set](#Task.prototype.set) の値を格納するバッファを指定します。<br /> callback の第二引数からもアクセスできます |
+callback(error:Error, buffer:Any):void の error には待機成功で null が、失敗で Errorオブジェクトが格納されています。buffer には [task.buffer](#taskprototypebuffer) が渡されます。
+tick(task:Task):void を指定すると [task.pass](#taskprototypepass) または [task.miss](#taskprototypemiss) が呼ばれる度にコールバックを行います。
 
-```js
-function Task(taskCount, // @arg Integer: task count, value from 1.
-              callback,  // @arg Function/Junction: callback(err:Error, buffer:Array)
-              options) { // @arg Object(= {}): { tick, name, buffer }
-                         //        options.tick   - Function(= null): tick(taskName) callback.
-                         //        options.name   - String(= "anonymous"): task name.
-                         //        options.buffer - Array(= []): buffer.
-                         // @desc: Counter based task executor.
-                         // @help: Task
-    options = options || {};
-
-    var junction = callback instanceof Task;
-    var tick     = options["tick"]   || null;
-    var name     = options["name"]   || "anonymous";
-    var buffer   = options["buffer"] || (junction ? callback["buffer"]() : []); // Junction -> Buffer share
-
-    this._taskName = name + "@" + (++_taskCounter); // String: "task@1"
-    this._ = {
-        tick:           tick,       // Function:
-        buffer:         buffer,     // Array:
-        callback:       callback,   // Function/Junction: finished callback.
-        junction:       junction,   // Boolean: callback is Junction.
-        taskCount:      taskCount,  // Number:
-        missableCount:  0,          // Integer: number of missable count.
-        passedCount:    0,          // Integer: Task#pass() called count.
-        missedCount:    0,          // Integer: Task#miss() called count.
-        message:        "Error: " + this._taskName,
-                                    // String: new Error(message)
-        state:          ""          // String: current state. ""(progress), "pass", "miss", "exit"
-    };
-    _taskInstances[this._taskName] = this; // register task instance.
-    if (!taskCount) {
-        _update(this, "init");
-    }
-}
-```
-
-<a name="Task.prototype.push">
-## Task.prototype.push
-
-Task#push(value:Any):this は、buffer に buffer.push(value) を行います。
-
-```js
-function Task_push(value) { // @arg Any:
-                            // @ret this:
-                            // @help: Task.push
-    if (this._.buffer) {
-        this._.buffer.push(value);
-    }
-    return this;
-}
-```
-
-<a name="Task.prototype.set">
-## Task.prototype.set
-
-Task#set(key:String, value:Any):this は、buffer に buffer[key] = value を行います。
-
-```js
-function Task_set(key,     // @arg String:
-                  value) { // @arg Any:
-                           // @ret this:
-                           // @help: Task.set
-    if (this._.buffer) {
-        this._.buffer[key] = value;
-    }
-    return this;
-}
-```
 
 ## Task.prototype.done
 
-Task#done(err:Error/null):this は、err が Error オブジェクトなら task.message(err.message).miss() として機能し、それ以外の場合は、task.pass() として機能します。
+Task#done(error:Error|null):void は task.pass() または task.miss() として機能します。
+
+error が指定され Error オブジェクトなら `task.error = error; task.miss()` として機能します。該当しない場合は、task.pass() として機能します。
+
+task.done を使うと、以下のようなコードがよりスッキリと記述できます。
 
 ```js
-function Task_done(err) { // @arg Error/null:
-                          // @return this:
-                          // @desc:  err is call Task#message(err.message).miss()
-                          //        !err is call Task#pass()
-                          // @help: Task#done
-    var miss = err instanceof Error;
-
-    if (miss) {
-        this["message"](err["message"]);
+// before:
+function foo(error) {
+    if (error) {
+        task.error = error;
+        task.miss();
+    } else {
+        task.pass();
     }
-    return miss ? this["miss"]()
-                : this["pass"]();
+}
+
+// after:
+function foo(error) {
+    task.done(error);
 }
 ```
 
-<a name="Task.prototype.pass">
+
 ## Task.prototype.pass
 
-Task#pass():this は、待機成功数を +1 します。待機成功数 が taskCount 以上になると、待機成功で終了し callback を呼びます。
+Task#pass():void は、待機成功数を +1 します。待機成功数 が [taskCount](#new-task) 以上になると、待機成功で終了し callback を呼びます。
 
-```js
-function Task_pass() { // @ret this:
-                       // @desc: pass a user task.
-                       // @help: Task#pass
-    if (this._.tick) {
-        this._.tick(this._taskName); // tick callback(taskName)
-    }
-    return _update(this, "pass");
-}
-```
-
-<a name="Task.prototype.miss">
 ## Task.prototype.miss
 
-Task#miss():this は、待機失敗数を +1 します。待機失敗数 が missable 以上になると、待機失敗で終了し callback を呼びます。
+Task#miss():void は、待機失敗数を +1 します。待機失敗数 が [missable](#taskprototypemissable) 以上になると、待機失敗で終了し callback を呼びます。
 
-```js
-function Task_miss() { // @ret this:
-                       // @desc: miss a user task.
-                       // @help: Task#miss
-    if (this._.tick) {
-        this._.tick(this._taskName); // tick callback(taskName)
-    }
-    return _update(this, "miss");
-}
-```
 
-<a name="Task.prototype.exit">
 ## Task.prototype.exit
 
-Task#exit():this は、待機失敗で強制終了し callback を呼びます。
+Task#exit():void は、待機失敗で強制終了し callback を呼びます。
+
+このメソッドは、[missable](#taskprototypemissable) の値を無視して待機を失敗させます。
+
+
+
+## Task.prototype.name
+
+Task#name:String は [taskName](#new-task) を返します。
 
 ```js
-function Task_exit() { // @ret this:
-                       // @desc: exit the Task.
-                       // @help: Task#eixt
-    return _update(this, "exit");
-}
+var task = new Task("MyTaskName");
+
+console.log(task.name); // "MyTaskName";
 ```
 
-<a name="Task.prototype.buffer">
-## Task.prototype.buffer
+## Task.prototype.error
 
-Task#buffer():Array/null は、Task 内部バッファの配列を返します。  
-待機が終了し Task#isFinished が true を返す状態(GC実行後)では null を返します。
+Task#error:Error は 失敗理由の設定と取得ができます。
+
+Task#error のデフォルト値は null です。
+
 
 ```js
-function Task_buffer() { // @ret Array/null: task finished is null.
-                         // @help: Task#Buffer
-    return this._.buffer;
-}
+var task = new Task("");
+
+task.error = new Error("?");
+
+console.log( taks.error.message ); // "?"
 ```
 
-
-<a name="Task.prototype.extend">
-## Task.prototype.extend
-
-Task#extend(count:Integer):this は、taskCount を動的に追加します。
-
-```js
-function Task_extend(count) { // @arg Integer: task count
-                              // @ret this:
-                              // @help: Task#extend
-                              // @desc: extend task count.
-    this._.taskCount += count;
-    return this;
-}
-```
-
-<a name="Task.prototype.message">
-## Task.prototype.message
-
-Task#message(message:Error/String):this には、待機失敗時の Error オブジェクトの文字列を指定します。  
-Error オブジェクトを渡すと、message.message を文字列として取り出し設定します。
-
-```js
-function Task_message(message) { // @arg Error/String: message.
-                                 // @ret this:
-                                 // @desc: set message
-                                 // @help: Task#message
-    this._.message = message["message"] || message;
-    return this;
-}
-```
-
-<a name="Task.prototype.missable">
-## Task.prototype.missable
-
-Task#missable(count:Integer):this は、失敗可能な数を追加します。  
-missable のデフォルト値は 0 です。つまり、一度でも [task.miss](#Task.prototype.miss) を呼ぶと待機状態が解除され、待機失敗で終了します。
-
-```js
-function Task_missable(count) { // @arg Integer: missable count
-                                // @ret this:
-                                // @help: Task#missable
-                                // @desc: extend missable count.
-    this._.missableCount += count;
-    return this;
-}
-```
-
-<a name="Task.prototype.state">
 ## Task.prototype.state
 
-Task#state():String は、現在の状態を文字列で返します。
+Task#state:String は、現在の待ち合わせ状態を返します。  
+返される文字列は "", "pass", "miss", "exit" の 4種類です。
 
-| Task#state() | Task#isFinished() | 状態    |
-|--------------|-------------------|---------|
-| ""           | flase             | 待機中  |
-| "pass"       | true              | 待機成功で終了 |
-| "miss"       | true              | 待機失敗で終了 |
-| "exit"       | true              | 待機失敗で終了 |
+| Task#state   | Task#finished | 状態                |
+|--------------|---------------|----------------------|
+| ""           | flase         | 待機中(in progress)  |
+| "pass"       | true          | 待機成功で終了 |
+| "miss"       | true          | 待機失敗で終了 |
+| "exit"       | true          | 待機失敗で終了 |
 
 ```js
-function Task_state() { // @ret String: task state "" / "pass" / "miss" / "exit"
-                        // @help: Task#state
-                        // @desc: get state
-    return this._.state;
+var task1 = new Task("");
+var task2 = new Task("");
+var task3 = new Task("");
+var task4 = new Task("");
+
+task2.pass();
+task3.miss();
+task4.exit();
+
+console.log( task1.state ); // ""
+console.log( task2.state ); // "pass"
+console.log( task3.state ); // "miss"
+console.log( task4.state ); // "exit"
+```
+
+## Task.prototype.finished
+
+Task#finished:Boolean は、待機終了状態で true を返します。[task.state](#taskprototypestate) を参照してください。
+
+```js
+var task = new Task("");
+
+task.pass();
+
+console.log( task.finished ); // true;
+```
+
+## Task.prototype.buffer
+
+Task#buffer:Any は、バッファの設定と取得を行います。
+
+`new Task` 直後は空の配列が設定されています。
+
+待機終了後にアクセスすると空の配列を返します。
+
+```js
+var task = new Task("", 1, function(error, buffer) {
+    console.log(buffer.join()); // "1,2,3"
+});
+
+task.buffer.push(1, 2, 3);
+task.pass();
+```
+
+## Task.prototype.extend
+
+Task#extend:UINT16 は、現在の [taskCount](#new-task) に指定された値を追加します。
+
+```js
+var task = new Task("", 1);
+
+task.extend = 2; // taskCount は 1 + 2 = 3 になります
+
+task.pass();
+task.pass();
+task.pass();
+```
+
+
+## Task.prototype.missable
+
+Task#missable:UINT16 は、現在の missable の値(待機失敗可能数)に指定された値を追加します。
+
+missable のデフォルト値は0です。つまり初期状態では一度でも [task.miss](#taskprototypemiss) が呼ばれると、待機失敗で終了します。
+
+```js
+var task = new Task("", 1, function(error, buffer) {
+        if (error) {
+            console.log("待機失敗");
+        } else {
+            console.log("待機成功");
+        }
+    });
+
+task.missable = 1; // missable は 0 + 1 = 1 になります
+
+task.miss(); // missable が 1 なので、1度目の失敗は許容されるます
+task.pass(); // 待機成功で終了します
+```
+
+## Task.prototype.passfn
+
+Task#passfn:Function は task.pass.bind(task) の値を返します。
+
+passfn の値を他の関数に渡す時に便利です
+
+```js
+var task = new Task("");
+
+foo( task.passfn, task.missfn );
+
+function foo(passfn, missfn) {
+    passfn(); // 待機成功で終了します
 }
 ```
 
-<a name="Task.prototype.isFinished">
-## Task.prototype.isFinished
+## Task.prototype.missfn
 
-Task#isFinished():Boolean は、待機終了状態で true を返します。  
-待機中は false になり、待機終了(成功、失敗)で true になります。
+Task#missfn:Function は task.miss.bind(task) の値を返します。
 
-```js
-function Task_isFinished() { // @ret Boolean: true is finished
-                             // @help: Task#isFinished
-    return this._.state !== "";
-}
-```
 
-<a name="Task.dump">
 ## Task.dump
 
-Task.dump(filter:String = ""):Object は、実行中の Task の一覧のスナップショットをダンプします。  
-filter を指定するとタスク名で情報を絞り込みます。
+Task.dump():TaskSnapShotSet は、現在待機状態にある Task のインスタンスの一覧(スナップショット)を返します。
 
-この関数はデバッグ用です。通常時は呼び出す必要はありません。
+この関数はデバッグ用です。
 
 ```js
-function Task_dump(filter) { // @arg String(= ""): task name filter.
-                             // @ret Object: task info snap shot.
-                             // @help: Task.dump
-                             // @desc: dump snapshot.
-    var rv = {};
+var task1 = new Task("");
+var task2 = new Task("");
 
-    for (var taskName in _taskInstances) {
-        if ( !filter || filter === taskName.split("@")[0] ) {
-            var _ = _taskInstances[taskName]._;
 
-            rv[taskName] = {
-                "junction":     _.junction,
-                "taskCount":    _.taskCount,
-                "missableCount":_.missableCount,
-                "passedCount":  _.passedCount,
-                "missedCount":  _.missedCount,
-                "state":        _.state
-            };
-        }
-    }
-    return JSON.parse( JSON.stringify(rv) ); // dead copy
-}
+console.log( Task.dump() ); // { task1, task2 }
 ```
 
-<a name="Task.drop">
 ## Task.drop
 
-Task.drop():void は、スナップショットを生成するための情報を削除します。  
-この関数はデバッグ用です。通常時は呼び出す必要はありません。
+Task.drop():void は、スナップショットを生成するための情報を削除します。
+
+この関数はデバッグ用です。
 
 ```js
-function Task_drop() { // @help: Task.drop
-                       // @desc: drop snapshot.
-    _taskInstances = {}; // [!] GC
-    _taskCounter   = 0;  // [!] reset counter
-}
+var task1 = new Task("");
+var task2 = new Task("");
+
+Task.drop();
+
+console.log( Task.dump() ); // {}
 ```
 
-<a name="Task.flatten">
-## Task.flatten
-
-Task.flatten(source:Array):Array は、source に配列の次元数を1つ下げた新しい配列を返します。
-
-3次元の配列を、新しい2次元の配列に展開し、2次元の配列を、新しい1次元の配列に展開します。
-
-```js
-function Task_flatten(source) { // @arg Array:
-                                // @ret Array:
-                                // @help: Task#flatten
-    return Array.prototype.concat.apply([], source);
-}
-```
-
-```js
-var buffer = [0, 3, [2, 4, [5, 7]]]; // 3次元配列を含む配列
-buffer.one = 1;
-buffer.two = 2;
-
-// 2次元配列が1次元配列に、3次元配列が2次元配列になります
-console.log( JSON.stringify(Task.flatten(buffer), null, 2) );
-[
-  0,
-  3,
-  2,
-  4,
-  [
-    5,
-    7
-  ]
-]
-
-// 3次元配列を2回処理すると、フラットな1次元配列になります
-console.log( JSON.stringify( Task.flatten( Task.flatten(buffer) ), null, 2) );
-
-[
-  0,
-  3,
-  2,
-  4,
-  5,
-  7
-]
-```
-
-<a name="Task.arraynize">
-## Task.arraynize
-
-Task.arraynize(source:Array):Array は、source に指定された配列の値を新しい配列にコピーして返します。  
-配列が数値の添字以外の値を持っていた場合は、それらの値をコピーしません。
-
-```js
-function Task_arraynize(source) { // @arg Array:
-                                  // @ret Array:
-                                  // @help: Task#arraynize
-    return Array.prototype.slice.call(source);
-}
-```
-
-```js
-var buffer = [0, 3];
-buffer.one = 1;
-buffer.two = 2;
-
-console.log( JSON.stringify(Task.arraynize(buffer), null, 2) );
-
-[
-  0,
-  3
-]
-```
-
-
-<a name="Task.objectize">
-## Task.objectize
-
-Task.objectize(source:Array):Object は、source に指定された配列の値を新しいオブジェクトにコピーして返します。  
-配列が数値の添字以外の値を持っていた場合は、それらの値をコピーします。
-
-```js
-function Task_objectize(source) { // @arg Array:
-                                  // @ret Object:
-                                  // @help: Task#objectize
-    return Object.keys(source).reduce(function(result, key) {
-        result[key] = source[key];
-        return result;
-    }, {});
-}
-```
-
-```js
-var buffer = [0, 3];
-buffer.one = 1;
-buffer.two = 2;
-
-console.log( JSON.stringify(Task.objectize(buffer), null, 2) );
-
-{
-  "0": 0,
-  "1": 3,
-  "one": 1,
-  "two": 2
-}
-```
-
-<a name="Task.run">
-## Task.run
-
-Task.run(taskRoute:String, taskMap:TaskMapObject/TaskMapArray, options:Object = {}):Task は、
-taskRoute に指定されたユーザタスク名をパースし、taskMap に指定されたユーザタスクを実行します。
-
-[Task.run][] を参照してください。
-
-
-```js
-function Task_run(taskRoute, // @arg String: route setting. "a > b + c > d"
-                  taskMap,   // @arg TaskMapObject/TaskMapArray: { a:fn, b:fn, c:fn, d:fn }, [fn, ...]
-                             //             fn(task:Task, arg:Any, groupIndex:Integer):void
-                  callback,  // @arg Function/Junction: finished callback. callback(err:Error, buffer:Array)
-                  options) { // @arg Object(= {}): { arg, name, buffer }
-                             //       options.arg    - Any(= null): task argument.
-                             //       options.name   - String(= "Task.run"): junction task name.
-                             //       options.buffer - Array(= []): shared buffer.
-                             // @ret Task: Junction
-                             // @help: Task.run
-    options = options || {};
-
-    var arg    = options["arg"]    || null;
-    var name   = options["name"]   || "Task.run";
-    var buffer = options["buffer"] || (callback instanceof Task ? callback["buffer"]() : []); // Junction -> Buffer share
-    var line   = null;
-
-    // parse("a > b + c > d") -> [  ["a"],   ["b", "c"],    ["d"]   ]
-    //                               ~~~      ~~~  ~~~       ~~~      <--- 4 user tasks
-    //                              ~~~~~    ~~~~~~~~~~     ~~~~~     <--- 3 user task groups
-    //                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- line (serialized task group)
-    if (taskRoute) {
-        line = JSON.parse("[[" +  taskRoute.replace(/\+/g, ",").               // "a > b , c > d"
-                                            replace(/>/g, "],[").              // "a ],[ b , c ],[ d"
-                                            replace(/(\w+)/g, '"$1"') + "]]"); // '"a" ],[ "b" , "c" ],[ "d"'
-    } else {
-        line = JSON.parse('[["' + Object.keys(taskMap).join('"],["') + '"]]');
-    }
-
-//{@assert
-    if (line.length > 1000) {
-        throw new TypeError("Too many user tasks. Task.run(taskRoute)");
-    }
-    if ( !_validateTaskMap(line, taskMap) ) {
-        throw new TypeError("Invalid user task. Task.run(taskRoute, taskMap)");
-    }
-//}@assert
-
-    var junction = new Task(line.length, callback, { "name": name, "buffer": buffer });
-    var param = { junction: junction, line: line, groupIndex: 0, taskMap: taskMap, arg: arg };
-
-    _nextGroup(param);
-    return junction;
-}
-```
-
-
-<a name="Task.loop">
-## Task.loop
-
-Task.loop(object:String, taskMap:TaskMapObject/TaskMapArray, options:Object = {}):Task は、
-taskRoute に指定されたユーザタスク名をパースし、taskMap に指定されたユーザタスクを実行します。
-
-[Task.loop][] を参照してください。
-
-```js
-function Task_loop(source,    // @arg Object/Array: for loop and for-in loop data. [1, 2, 3], { a: 1, b: 2, c: 3 }
-                   tick,      // @arg Function: tick callback function. tick(task:Task, key:String, source:Object/Array):void
-                   callback,  // @arg Function/Junction: finished callback(err:Error, buffer:Array)
-                   options) { // @arg Object(= {}): { arg, name, buffer }
-                              //       options.arg    - Any(= null): task argument.
-                              //       options.name   - String(= "Task.loop"): junction task name.
-                              //       options.buffer - Array(= []): shared buffer.
-                              // @ret Task: Junction
-                              // @help: Task.loop
-    var keys = Object.keys(source);
-    var taskRoute = new Array(keys.length + 1).join("_").split("").join(">"); // "_>_>_ ..."
-    var taskMap = {
-            "_": function(task, arg, groupIndex) {
-                tick(task, keys[groupIndex], source);
-            }
-        };
-
-    options = options || {};
-    options["name"] = options["name"] || "Task.loop";
-
-    return Task_run(taskRoute, taskMap, callback, options);
-}
-```
-
-
-[Task.run]: https://github.com/uupaa/Task.js/wiki/Task.run
-[Task.loop]: https://github.com/uupaa/Task.js/wiki/Task.loop
