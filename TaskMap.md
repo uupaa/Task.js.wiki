@@ -66,3 +66,45 @@ TaskMap("task with arg", "a > b + c > d", {
 }, function(error, buffer) {
 }, taskArg);
 ```
+
+## 直列化したユーザタスクの失敗
+
+直列化したタスクの途中で失敗すると後続のユーザタスクは実行されません。  
+a が失敗した場合は、後続の b は実行しません
+
+```js
+TaskMap("a > b", {
+    a: function(task) { task.miss(); },
+    b: function(task) { task.pass(); }, // b は実行されません
+});
+```
+
+## 並列化したユーザタスクの失敗
+
+並列化したユーザタスクの一部が失敗しても、同じグループに属する並列実行ユーザタスクは中断しません。  
+c が途中で失敗した場合でも、d と e は中断しません。
+
+```js
+TaskMap("c + d + e", {
+    c: function(task) {
+        setTimeout(function() { task.miss() }, 1000); // 1000ms 後に失敗
+    },
+    d: function(task) { task.pass(); }, // task_c が中断しても task_d は中断しません
+    e: function(task) { task.pass(); }, // task_c が中断しても task_e は中断しません
+});
+```
+
+## バリデーション
+
+存在しないタスク名や、引数を受け取らないユーザタスクを検出すると例外が発生します。ソースコードを確認してください。
+
+```js
+TaskMap("invalid TaskMap", "a + b + c", {
+    unknown_task_name: function(task) {},
+    bad_argument: function(/* task */) {}
+});
+```
+
+```js
+> TypeError: Invalid user task. TaskMap_fromString(plan, map)
+```
