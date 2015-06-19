@@ -28,14 +28,14 @@ Task は、終了条件の成立で関数をコールバックします。
 ```js
 var recipe = "イモ + 人参 + 玉ねぎ + お肉 > 鍋に投入 > ルー投入 > 煮込む";
 var action = {
-    "イモ":     function(task) { log("🍠 の皮をむいて刻んだよ"); task.pass(); },
-    "人参":     function(task) { log("人参を刻んだよ"); task.pass(); },
-    "玉ねぎ":   function(task) { log("😭 玉ねぎを刻んだよ 😭"); task.pass(); },
+    "イモ":     function(task) { log("🍠 の皮をむいて刻んだよ");  task.pass(); },
+    "人参":     function(task) { log("人参を刻んだよ");           task.pass(); },
+    "玉ねぎ":   function(task) { log("😭 玉ねぎを刻んだよ 😭");   task.pass(); },
     "お肉":     function(task) { log("🍖 の表面に焼き色つけたよ"); task.pass(); },
-    "鍋に投入": function(task) { log("材料を 🍲 に入れたよ"); task.pass(); },
-    "ルー投入": function(task) { log("ルーを入れたよ"); task.pass(); },
+    "鍋に投入": function(task) { log("材料を 🍲 に入れたよ");      task.pass(); },
+    "ルー投入": function(task) { log("ルーを入れたよ");            task.pass(); },
     "煮込む":   function(task) { setTimeout(function() {
-                                   log("コトコト煮込んだよ〜"); task.pass();
+                                   log("コトコト煮込んだよ〜");    task.pass();
                                 }, 10); },
   };
 var taskMap = TaskMap("🍛を作るよ", recipe, action, function(error) {
