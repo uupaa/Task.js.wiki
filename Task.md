@@ -197,6 +197,10 @@ task.pass();
 task.pass();
 ```
 
+task.extend は、次々にタスクが追加されるケースで使用します。
+
+![](http://uupaa.github.io/Task.js/slide/assets/img/task.extend.png)
+
 
 ## Task.prototype.missable
 
