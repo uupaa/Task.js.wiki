@@ -27,3 +27,26 @@ TaskMap("", "a > b + c + 1000 > d", {
 }, ["red", "green", "blue", "black"]);
 
 ```
+
+
+## タスクを配列で指定する
+
+```js
+// before:
+function a(task) { task.pass(); }
+function b(task) { task.pass(); }
+function c(task) { task.pass(); }
+
+TaskMap("直列タスク", "a > b > c", { a: a, b: b, c: c }, callback);
+```
+
+上記のように順番に実行するタスクは、配列を使い、もっとシンプルに記述することができます。
+
+```js
+// after:
+function a(task) { task.pass(); }
+function b(task) { task.pass(); }
+function c(task) { task.pass(); }
+
+TaskMap("直列タスク", "", [a, b, c], callback);
+```
