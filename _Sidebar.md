@@ -1,5 +1,6 @@
 [Home](./Home)
 
-- [API](./Task)
-  - [Task.run](./Task.run)
-  - [Task.loop](./Task.loop)
+- [Overview](./Overview)
+- [Task API](./Task)
+- [TaskMap API](./TaskMap)
+- [Junction API](./Junction)
