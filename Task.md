@@ -170,6 +170,10 @@ task.buffer.push(1, 2, 3);
 task.pass();
 ```
 
+[Junction](./Junction) として連結している場合は、連結している Task と buffer を共有した状態になります。
+
+[shared buffer](./SharedBuffer)を参照してください。
+
 ## Task.prototype.extend
 
 Task#extend:UINT16 は、現在の [taskCount](#new-task) の値に、与えられたを追加します。
@@ -202,9 +206,14 @@ var task = new Task("", 1, function(error, buffer) {
 
 task.missable = 1; // missable は 0 + 1 = 1 になります
 
-task.miss(); // missable が 1 なので、1度目の失敗は許容されるます
+task.miss(); // missable が 1 なので、1度目の失敗は許容されます
 task.pass(); // 待機成功で終了します
 ```
+
+Task#missable を使うと **ある程度は失敗するかもしれない** 処理を簡単に記述できます。
+
+- 例: CDN1 がだめなら CDN2 から画像をダウンロードする
+
 
 ## Task.prototype.passfn
 
@@ -255,5 +264,4 @@ Task.drop();
 
 console.log( Task.dump() ); // {}
 ```
-
 
