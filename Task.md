@@ -102,11 +102,15 @@ Task#error のデフォルト値は null です。
 
 
 ```js
-var task = new Task("");
+var task = new Task("", 1, function(error) {
+        console.log(error.message); // "?"
+    });
 
 task.error = new Error("?");
 
 console.log( taks.error.message ); // "?"
+
+task.miss(); // 待機失敗で終了
 ```
 
 ## Task.prototype.state
@@ -168,7 +172,7 @@ task.pass();
 
 ## Task.prototype.extend
 
-Task#extend:UINT16 は、現在の [taskCount](#new-task) に指定された値を追加します。
+Task#extend:UINT16 は、現在の [taskCount](#new-task) の値に、与えられたを追加します。
 
 ```js
 var task = new Task("", 1);
@@ -183,7 +187,7 @@ task.pass();
 
 ## Task.prototype.missable
 
-Task#missable:UINT16 は、現在の missable の値(待機失敗可能数)に指定された値を追加します。
+Task#missable:UINT16 は、現在の missable の値(待機失敗可能数)に、与えられたを追加します。
 
 missable のデフォルト値は0です。つまり初期状態では一度でも [task.miss](#taskprototypemiss) が呼ばれると、待機失敗で終了します。
 
@@ -227,7 +231,7 @@ Task#missfn:Function は task.miss.bind(task) の値を返します。
 
 Task.dump():TaskSnapShotSet は、現在待機状態にある Task のインスタンスの一覧(スナップショット)を返します。
 
-この関数はデバッグ用です。
+この関数はデバッグ用です。この関数を使うと、どのタスクが待ち状態のままになっているか調べる事ができます。
 
 ```js
 var task1 = new Task("");
@@ -251,4 +255,5 @@ Task.drop();
 
 console.log( Task.dump() ); // {}
 ```
+
 
