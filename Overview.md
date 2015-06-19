@@ -56,8 +56,8 @@ var taskMap = {
     d: function(task) { log("チャーハン作ったよ"); task.pass(); },
 };
 
-var junction = new Task("注文を処理するよ", 2, function(error) { // (a > b) + (c + d) が終わったら callback
-    log("はい、ラーメンと餃子とチャーハンお待たせしました");
+var junction = new Task("注文きたよ", 2, function(error) { // (a > b) + (c + d) が終わったら callback
+    log("はい、🍜 ラーメンと餃子とチャーハンお待たせしました");
 });
 
 TaskMap("ラーメン作るよ",        "a > b", mapData, junction); // a を実行後に b を実行
