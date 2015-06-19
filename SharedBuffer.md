@@ -1,0 +1,24 @@
+このエントリでは、[Junction](./Junction) 使用時に、buffer が共有される件について説明します。
+
+Junction を使い Task に階層構造をもたせた場合は、それぞれの Task は１つの buffer を共有した状態 になります。これを Task における SharedBuffer と呼びます。
+
+この状態では、  
+task1.push("value1") は junction.push("value1") と同じ結果になり、  
+task2.push("value2") も junction.push("value2") と同じ結果になります。
+
+```js
+function callback(err, buffer) { // sharedBuffer: ["junction", "value1", "value2"]
+    console.log(buffer.length); // -> 3
+}
+
+var junction = new Task(2, callback);
+var task1    = new Task(1, junction);
+var task2    = new Task(1, junction);
+
+junction.push("junction");
+task1.push("value1");
+task2.push("value2");
+
+task1.pass();
+task2.pass();
+```
