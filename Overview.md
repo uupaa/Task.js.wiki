@@ -2,7 +2,9 @@
 
 # Task.js の基本
 
-以下が基本の形になります。`new Task(...)` で待機を開始し、ユーザのタスクが完了するたびに、task.pass() または task.miss() を呼ぶと、待機終了で callback が呼ばれます。
+以下が基本の形になります。
+
+`new Task(...)` で待機を開始し、ユーザのタスクが完了するたびに、task.pass() または task.miss() を呼ぶと、待機終了で callback が呼ばれます。
 
 ```js
 var taskName  = "タスク名";
