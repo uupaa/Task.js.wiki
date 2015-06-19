@@ -7,13 +7,13 @@ task1.push("value1") は junction.push("value1") と同じ結果になり、
 task2.push("value2") も junction.push("value2") と同じ結果になります。
 
 ```js
-function callback(err, buffer) { // sharedBuffer: ["junction", "value1", "value2"]
+function callback(error, buffer) { // sharedBuffer: ["junction", "value1", "value2"]
     console.log(buffer.length); // -> 3
 }
 
-var junction = new Task(2, callback);
-var task1    = new Task(1, junction);
-var task2    = new Task(1, junction);
+var junction = new Task("Junction", 2, callback);
+var task1    = new Task("Task1", 1, junction);
+var task2    = new Task("Task2", 1, junction);
 
 junction.push("junction");
 task1.push("value1");
