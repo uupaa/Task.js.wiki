@@ -1,4 +1,36 @@
-Task.js は待ち合わせのための仕組みを提供します。Task.js を使うと非同期プログラミングをとても簡単に実装することができます。
+Task.js は、沢山の非同期/同期処理を直列/並列に動かすことができます。非同期プログラミングまわりのコード量を減らしスッキリさせる事ができます。
+
+```js
+var task = new Task("🍚を炊きながら🐟を焼きます", 2, function() {
+        console.log("😃ごはんですよーー");
+    });
+
+setTimeout(function() {
+    task.pass(); // 🍚が炊けました
+}, 60);
+
+setTimeout(function() {
+    task.pass(); // 🐟が焼けました
+}, 15);
+```
+
+```js
+function loadPosterImage(urls, callback) {
+  function loadImage(url, task) {
+    var image = new Image();
+    image.onload = function() { task.buffer.push(image); task.pass(); }
+    image.onerror = function(error) { task.done(error); }
+  }
+
+  var task = new Task("LoadPosterImages", 2, callback);
+
+  urls.forEach(function(url) {
+    loadImage(url, task);
+  });
+}
+```
+
+
 
 Task は、終了条件が成立すると関数をコールバックします。
 
