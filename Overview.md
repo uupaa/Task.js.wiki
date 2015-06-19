@@ -42,5 +42,25 @@ Task.js には便利な機能が沢山あります。
 - データを溜めて取り出す - [task.buffer](./Task#taskprototypebuffer), callback(, buffer)
 - 待機状態のタスクをダンプする - [Task.dump](./Task#taskdump)
 
-また、タスクには親子関係を持たせる事ができます。連結した使用方法は [Junction](./Junction) と呼ばれています。
+## 上下と前後の関係を定義可能
+
+タスクどうしを連結して使用する事も可能です。
+
+上下(親子)関係は [Junction](./Junction) で定義し、前後関係は [TaskMap](./TaskMap) で定義できます。またこれらを組み合わせてより複雑な連結式を構築できます。
+
+```
+var taskMap = {
+    a: function(task) { log("麺を茹でた"); task.pass(); },
+    b: function(task) { log("器に盛りつけた"); task.pass(); },
+    c: function(task) { log("餃子焼いたよ"); task.pass(); },
+    d: function(task) { log("チャーハン作ったよ"); task.pass(); },
+};
+
+var junction = new Task("注文を処理するよ", 2, function(error) { // (a > b) + (c + d) が終わったら callback
+    log("はい、ラーメンと餃子とチャーハンお待たせしました");
+});
+
+TaskMap("ラーメン作るよ",        "a > b", mapData, junction); // a を実行後に b を実行
+TaskMap("餃子とチャーハン作るよ", "c + d", taskMap, junction); // c と d を並列実行
+```
 
