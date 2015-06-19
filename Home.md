@@ -26,7 +26,10 @@ Task は、終了条件の成立で関数をコールバックします。
 
 
 ```js
+// 材料の下ごしらえを並行に行い、材料が揃ったら鍋にいれて、煮込みます
 var recipe = "イモ + 人参 + 玉ねぎ + お肉 > 鍋に投入 > ルー投入 > 煮込む";
+
+// 調理の具体的なアクションはこのようになります
 var action = {
     "イモ":     function(task) { log("🍠 の皮をむいて刻んだよ");  task.pass(); },
     "人参":     function(task) { log("人参を刻んだよ");           task.pass(); },
@@ -38,9 +41,10 @@ var action = {
                                    log("コトコト煮込んだよ〜");    task.pass();
                                 }, 10); },
   };
-var taskMap = TaskMap("🍛を作るよ", recipe, action, function(error) {
-    log("😃みんなーー 🍛ができたよーー");
-  });
+
+TaskMap("🍛を作るよ", recipe, action, function(error) {
+  log("😃みんなーー 🍛ができたよーー");
+});
 ```
 
 
