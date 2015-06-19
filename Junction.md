@@ -27,9 +27,7 @@ task2.pass(); // → junction にも状態変化が通知されます
 - task2.pass() で task2 と junction の状態が変化します
 - task2.pass() のタイミングで junction の待機も終了し、callback が呼ばれます
 
-# 
-
-![](http://uupaa.github.io/Task.js/slide/assets/img/nested.junction.png)
+# 多層階層構造をコンパクトに記述 
 
 Junction を使うとこのような Task の階層構造もコンパクトに記述できます。
 
@@ -48,3 +46,5 @@ lv4_task1.pass();
 lv4_task2.pass(); // "finished!"
 ```
 
+
+![](http://uupaa.github.io/Task.js/slide/assets/img/nested.junction.png)
