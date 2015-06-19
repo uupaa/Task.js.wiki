@@ -172,7 +172,7 @@ task.pass();
 
 [Junction](./Junction) として連結している場合は、連結している Task と buffer を共有した状態になります。
 
-[shared buffer](./SharedBuffer)を参照してください。
+[SharedBuffer](./SharedBuffer)を参照してください。
 
 ## Task.prototype.extend
 
