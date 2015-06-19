@@ -4,4 +4,4 @@
 - [Task API](./Task)
 - [TaskMap API](./TaskMap)
 - [Junction API](./Junction)
-- [ErrorHandling](./ErrorHandling)
+- [Error Handling](./ErrorHandling)
