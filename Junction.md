@@ -4,8 +4,6 @@
 
 Junction に接続されている Task で状態変化が起きると、上位の Junction にも通知されます。さらに上位の Junction がある場合は 次々に伝播(バブルアップ)します。
 
-![](http://uupaa.github.io/Task.js/slide/assets/img/junction.png)
-
 ```js
 
 
@@ -20,6 +18,10 @@ task1.pass(); // → junction にも状態変化が通知されます
 task2.pass(); // → junction にも状態変化が通知されます
               // → junction の待機も終了します
 ```
+
+
+![](http://uupaa.github.io/Task.js/slide/assets/img/junction.png)
+
 
 この例では、
 
