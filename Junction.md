@@ -1,4 +1,4 @@
-このエントリでは Junction について説明します。
+# API 
 
 他の Task を集約する Task を Junction(合流点) と呼びます。Junction を重ねる事で Task の階層構造( Task Tree )を作る事ができます。
 
