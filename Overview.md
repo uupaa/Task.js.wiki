@@ -28,4 +28,5 @@ task.pass();
 - 上記の例では task.miss() を1回呼ぶと**待機失敗**で待ち合わせが終了し、callback が呼ばれます
 - callback(error, buffer) は、待機成功で null, 待機失敗で Error オブジェクトになります
 
-Task.js の基礎はたったのこれだけです。簡単でしょう?
+Task.js の基礎はたったのこれだけです。  
+ね? 簡単でしょう?
