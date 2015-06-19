@@ -1,6 +1,6 @@
-このエントリでは Task の使い方の概要を説明します。
+このエントリでは Task.js の使い方の概要について説明します。
 
-# Task.js の基本
+# 基本的な使い方
 
 以下が基本の形になります。
 
@@ -30,3 +30,17 @@ task.pass();
 
 Task.js の基礎はたったのこれだけです。  
 ね? 簡単でしょう?
+
+## もっと便利に使う
+
+Task.js には便利な機能が沢山あります。
+
+- 振り分ける - [task.done](./Task#taskprototypedone)
+- もっと待つ - [task.extend](./Task#taskprototypeextend)
+- 強制終了する - [task.exit](./Task#taskprototypeexit)
+- ある程度の失敗を許す - [task.missable](./Task#taskprototypemissable)
+- データを溜めて取り出す - [task.buffer](./Task#taskprototypebuffer), callback(, buffer)
+- 待機状態のタスクをダンプする - [Task.dump](./Task#taskdump)
+
+また、タスクには親子関係を持たせる事ができます。連結した使用方法は [Junction](./Junction) と呼ばれています。
+
