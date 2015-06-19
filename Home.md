@@ -14,21 +14,6 @@ setTimeout(function() {
 }, 15);
 ```
 
-```js
-function loadPosterImage(urls, callback) {
-  function loadImage(url, task) {
-    var image = new Image();
-    image.onload = function() { task.buffer.push(image); task.pass(); }
-    image.onerror = function(error) { task.done(error); }
-  }
-
-  var task = new Task("LoadPosterImages", 2, callback);
-
-  urls.forEach(function(url) {
-    loadImage(url, task);
-  });
-}
-```
 
 
 
