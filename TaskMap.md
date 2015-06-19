@@ -29,7 +29,7 @@ TaskMap("", "a > b + c + 1000 > d", {
 ```
 
 
-## タスクを配列で指定する
+## 配列を使った省略記法
 
 ```js
 // before:
@@ -49,4 +49,20 @@ function b(task) { task.pass(); }
 function c(task) { task.pass(); }
 
 TaskMap("直列タスク", "", [a, b, c], callback);
+```
+
+## 引数を渡す
+
+TaskMap に taskArg を指定すると、任意の値を渡す事ができます。
+
+```js
+var taskArg = { a: 1, b: 2, c : 3, d: 4 };
+
+TaskMap("task with arg", "a > b + c > d", {
+    a: function(task, arg) { console.log(arg.a); task.pass(); },
+    b: function(task, arg) { console.log(arg.b); task.pass(); },
+    c: function(task, arg) { console.log(arg.c); task.pass(); },
+    d: function(task, arg) { console.log(arg.d); task.pass(); },
+}, function(error, buffer) {
+}, taskArg);
 ```
