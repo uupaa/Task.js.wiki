@@ -20,7 +20,24 @@ Task は、終了条件が成立すると関数をコールバックします。
 - 先行する処理が終了するのを待ってから、次の処理を実行したい
 - 幾つかの処理を並行に実行して、それら全てが終了してから次の処理を実行した
 
-といった、ありがちな処理を簡単に記述できます。
+といった、ありがちな処理をスッキリと記述できます。
+
+
+```js
+var recipe = "🍠 + 人参 + 玉ねぎ + 🍖 > 🍲に投入 > ルーを入れる > 煮込む";
+var taskMap = TaskMap("🍛を作るよ", recipe, {
+        "🍠": function(task) { console.log("🍠の皮をむいて刻んだよ"); task.pass(); },
+        "人参": function(task) { console.log("人参を刻んだよ"); task.pass(); },
+        "玉ねぎ": function(task) { console.log("😭 玉ねぎを刻んだよ 😭"); task.pass(); },
+        "🍲に投入": function(task) { console.log("材料を 🍲 に入れたよ"); task.pass(); },
+        "ルーを入れる": function(task) { console.log("ルーを入れたよ"); task.pass(); },
+        "煮込む": function(task) {
+            setTimeout(function() { console.log("煮込んだよ〜"); task.pass() }, 10);
+        }
+    }, function(error) {
+        console.log("😃みんなーー🍛ができたよーー");
+    });
+```
 
 
 # JavaScript は非同期処理の塊
