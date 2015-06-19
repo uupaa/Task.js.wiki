@@ -4,7 +4,7 @@
 
 Junction に接続されている Task で状態変化が起きると、上位の Junction にも通知されます。さらに上位の Junction がある場合は 次々に伝播(バブルアップ)します。
 
-![](http://uupaa.github.io/Task.js/slide/assets/img/assets/img/junction.png)
+![](http://uupaa.github.io/Task.js/slide/assets/img/junction.png)
 
 ```js
 
