@@ -80,8 +80,17 @@ Task#miss():void は、待機失敗数を +1 します。待機失敗数 が [mi
 
 Task#exit():void は、待機失敗で強制終了し callback を呼びます。
 
-このメソッドは、[missable](#taskprototypemissable) の値を無視して待機を失敗させます。
+このメソッドは [missable](#taskprototypemissable) を値を無視して、待機失敗で強制終了させます。
 
+```js
+var task = new Task("too many tasks", 100, function(error, buffer) {
+        console.log(error.message); // "exit"
+    });
+
+task.missable(100);
+
+task.exit(); // 強制終了 -> callback(new Error("exit"))
+```
 
 
 ## Task.prototype.name
@@ -264,4 +273,3 @@ Task.drop();
 
 console.log( Task.dump() ); // {}
 ```
-
