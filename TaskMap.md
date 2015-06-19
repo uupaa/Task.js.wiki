@@ -1,5 +1,5 @@
 
-## TaskMap
+# API
 
 TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task は、
 plan をパースし、map に指定されたユーザタスクを順番に実行します。
