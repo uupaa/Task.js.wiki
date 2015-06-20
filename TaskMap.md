@@ -4,9 +4,9 @@ TaskMap を使うと、複数のタスクの並列動作や合流を文字列(DS
 # API
 
 ```js
-TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject, callback:Function = null, arg:Any = null):Task
-TaskMap["create"] = TaskMap_create; // TaskMap.create(flow:TaskFlowDSLString, map:FunctionObject):TaskMapObject
-TaskMap["run"]    = TaskMap_run;    // TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function = null, arg:Any = null):Task
+TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject, callback:Function = null, arg:Any = null):Task
+TaskMap.create(flow:TaskFlowDSLString, map:FunctionObject):TaskMapObject
+TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function = null, arg:Any = null):Task
 ```
 
 # TaskMap
