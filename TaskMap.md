@@ -1,7 +1,14 @@
 
 # API
 
-TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task は、
+```js
+TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task
+TaskMap["create"] = TaskMap_create; // TaskMap.create(plan:TaskPlanString, map:FunctionObject|FunctionArray):TaskMapObject
+TaskMap["run"]    = TaskMap_run;    // TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function, taskArg:Any = null):Task
+```
+
+# TaskMap
+`TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task` は、
 plan をパースし、map に指定されたユーザタスクを順番に実行します。
 
 plan には 直列記号`>` と 並列記号`+` 記号を使い、タスクの実行順序を指定します。
