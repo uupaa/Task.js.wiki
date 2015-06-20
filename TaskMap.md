@@ -4,25 +4,26 @@ TaskMap を使うと、複数のタスクの並列動作や合流を文字列(DS
 # API
 
 ```js
-TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task
+TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task
 TaskMap["create"] = TaskMap_create; // TaskMap.create(plan:TaskPlanString, map:FunctionObject|FunctionArray):TaskMapObject
 TaskMap["run"]    = TaskMap_run;    // TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function, taskArg:Any = null):Task
 ```
 
 # TaskMap
-`TaskMap(taskName:TaskNameString, plan:TaskPlanString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task` は、
-plan をパースし、map に指定されたユーザタスクを順番に実行します。
+`TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task` は、
+flow をパースし、map に書かれたユーザタスクを順番に実行します。
 
-plan には 直列記号`>` と 並列記号`+` 記号を使い、タスクの実行順序を指定します。
+flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの実行順序を指定します。
 
 - `a > b` は、タスクa を実行後にタスクb を実行します
 - `a + b` は、タスクa とタスクb を並列に実行します
 - `a > 1000 > b` は、タスクa を実行後に 1000ms 待ち、その後にタスクb を実行します。一定時間待機するタスクを挿入できます
 
-map には `{ タスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, taskArg:Any, index:UINT16) { ... } の形で呼び出します。
+map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, taskArg:Any, cursor:UINT16) { ... } の形で呼び出します。
 
 - taskArg は、TaskMap に指定した taskArg の値がそのまま渡されます
-- index は 0 から始まる数値です。この値はタスクを実行するたびに +1 されます
+- cursor は 0 から始まる数値です。`>` で +1 されます
+    - flow が `a > b` のとき、ユーザタスクa を実行中は cursor の値は 0に、ユーザタスクb を実行中は 1 になります
 
 
 ```js
