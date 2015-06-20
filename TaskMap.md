@@ -23,8 +23,6 @@ map には `{ ユーザタスク名: 関数, ... }` を指定します。実行�
 
 - taskArg は、TaskMap に指定した taskArg の値がそのまま渡されます
 - cursor は 0 から始まる数値です。`>` で +1 されます
-    - flow が `a > b` のとき、ユーザタスクa を実行中は cursor の値は 0に、ユーザタスクb を実行中は 1 になります
-
 
 ```js
 TaskMap("", "a > b + c + 1000 > d", {
@@ -36,6 +34,20 @@ TaskMap("", "a > b + c + 1000 > d", {
 }, ["red", "green", "blue", "black"]);
 
 ```
+
+## cursor
+cursor は flow の進行状況を示す 0 から始まる値です。`>` で +1 されます。
+
+```js
+TaskMap("Cursor", "a > b + c + 1000 > 10 > d", {
+  a: function(task, arg, cursor) { console.log(cursor); task.pass(); }, // 0
+  b: function(task, arg, cursor) { console.log(cursor); task.pass(); }, // 1
+  c: function(task, arg, cursor) { console.log(cursor); task.pass(); }, // 1
+  d: function(task, arg, cursor) { console.log(cursor); task.pass(); }, // 3
+});
+```
+
+
 
 
 ## 配列を使った省略記法
