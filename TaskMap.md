@@ -19,7 +19,7 @@ flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの
 - `a + b` は、タスクa とタスクb を並列に実行します
 - `a > 1000 > b` は、タスクa を実行後に 1000ms 待ち、その後にタスクb を実行します。一定時間待機するタスクを挿入できます
 
-map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, [arg:Any](#arg), [cursor:UINT16](#cursor)) { ... } の形で呼び出します。
+map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function([task:Task](./Task#new-task), [arg:Any](#arg), [cursor:UINT16](#cursor)) { ... } の形で呼び出します。
 
 ```js
 TaskMap("MyTaskMap", "a > b + c + 1000 > d", {
