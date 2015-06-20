@@ -33,7 +33,7 @@ TaskMap("MyTaskMap", "a > b + c + 1000 > d", {
 ```
 
 ## cursor
-cursor は flow の進行状況を示す 0 から始まる値です。`>` で +1 されます。
+cursor は flow の進行状況を示す 0 から始まる値です。`>` で +1 されていきます。
 
 ```js
 TaskMap("Cursor", "a > b + c + 1000 > 10 > d", {
