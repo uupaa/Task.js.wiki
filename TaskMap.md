@@ -19,13 +19,10 @@ flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの
 - `a + b` は、タスクa とタスクb を並列に実行します
 - `a > 1000 > b` は、タスクa を実行後に 1000ms 待ち、その後にタスクb を実行します。一定時間待機するタスクを挿入できます
 
-map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, taskArg:Any, cursor:UINT16) { ... } の形で呼び出します。
-
-- taskArg は、TaskMap に指定した taskArg の値がそのまま渡されます
-- [cursor](#cursor) は 0 から始まる数値です。`>` で +1 されます
+map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, [taskArg:Any](#taskarg), [cursor:UINT16](#cursor)) { ... } の形で呼び出します。
 
 ```js
-TaskMap("", "a > b + c + 1000 > d", {
+TaskMap("MyTaskMap", "a > b + c + 1000 > d", {
     a: function(task) { task.pass(); },
     b: function(task) { task.pass(); },
     c: function(task) { task.pass(); },
@@ -47,6 +44,22 @@ TaskMap("Cursor", "a > b + c + 1000 > 10 > d", {
 });
 ```
 
+
+## taskArg
+
+TaskMap に taskArg を指定すると、任意の値を渡す事ができます。
+
+```js
+var taskArg = { a: 1, b: 2, c : 3, d: 4 };
+
+TaskMap("task with arg", "a > b + c > d", {
+    a: function(task, arg) { console.log(arg.a); task.pass(); },
+    b: function(task, arg) { console.log(arg.b); task.pass(); },
+    c: function(task, arg) { console.log(arg.c); task.pass(); },
+    d: function(task, arg) { console.log(arg.d); task.pass(); },
+}, function(error, buffer) {
+}, taskArg);
+```
 
 
 
@@ -70,22 +83,6 @@ function b(task) { task.pass(); }
 function c(task) { task.pass(); }
 
 TaskMap("直列タスク", "", [a, b, c], callback);
-```
-
-## 引数を渡す
-
-TaskMap に taskArg を指定すると、任意の値を渡す事ができます。
-
-```js
-var taskArg = { a: 1, b: 2, c : 3, d: 4 };
-
-TaskMap("task with arg", "a > b + c > d", {
-    a: function(task, arg) { console.log(arg.a); task.pass(); },
-    b: function(task, arg) { console.log(arg.b); task.pass(); },
-    c: function(task, arg) { console.log(arg.c); task.pass(); },
-    d: function(task, arg) { console.log(arg.d); task.pass(); },
-}, function(error, buffer) {
-}, taskArg);
 ```
 
 ## 直列化したユーザタスクの失敗
