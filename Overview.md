@@ -50,18 +50,18 @@ Task.js には便利な機能が沢山あります。
 
 ```js
 var taskMap = {
-    a: function(task) { log("麺を茹でた"); task.pass(); },
-    b: function(task) { log("器に盛りつけた"); task.pass(); },
-    c: function(task) { log("餃子焼いたよ"); task.pass(); },
-    d: function(task) { log("チャーハン作ったよ"); task.pass(); },
+    "麺ゆでる": function(task) { log("麺を茹でた"); task.pass(); },
+    "盛り付け": function(task) { log("器に盛りつけた"); task.pass(); },
+    "餃子": function(task) { log("餃子焼いたよ"); task.pass(); },
+    "炒飯": function(task) { log("炒飯作ったよ"); task.pass(); },
 };
 
-var order = new Task("注文きたよ", 2, function(error) {
-    // (a > b) + (c + d) が終わったら callback されます
-    log("はい、🍜 ラーメンと餃子とチャーハンお待たせしました");
+var order = new Task("🍜セットのオーダー入りました", 2, function(error) {
+    // (麺ゆでる > 盛り付け) + (餃子 + 炒飯) が終わったら、お客様に出します
+    log("お待たせしました。🍜セットです");
 });
 
-TaskMap("ラーメン作るよ",        "a > b", mapData, order); // a を実行後に b を実行
-TaskMap("餃子とチャーハン作るよ", "c + d", taskMap, order); // c と d を並列実行
+TaskMap("ラーメン作るよ",   "麺ゆでる > 盛り付け", mapData, order); // 麺ゆでる を実行後に 盛り付け を実行
+TaskMap("餃子と炒飯作るよ", "餃子 + 炒飯",        mapData, order); // 餃子 と 炒飯 を並列に調理
 ```
 
