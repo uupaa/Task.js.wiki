@@ -22,7 +22,7 @@ flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの
 map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, taskArg:Any, cursor:UINT16) { ... } の形で呼び出します。
 
 - taskArg は、TaskMap に指定した taskArg の値がそのまま渡されます
-- cursor は 0 から始まる数値です。`>` で +1 されます
+- [cursor](#cursor) は 0 から始まる数値です。`>` で +1 されます
 
 ```js
 TaskMap("", "a > b + c + 1000 > d", {
