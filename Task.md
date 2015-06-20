@@ -31,7 +31,8 @@ Task["drop"] = function() { ... }; // Task.drop():void
 
 ## new Task
 
-`new Task(taskName:String, taskCount:UINT16, callback:Function|Task = null, tick:Function = null)` は、合流ポイントを作成し、[task.pass](#taskprototypepass) が taskCount 以上呼ばれるまで待機します。待機終了で callback を呼びます。[task.miss](#taskprototypemiss) が1度呼ばれると、待機失敗で callback を呼びます。
+`new Task(taskName:String, taskCount:UINT16, callback:Function|Task = null, tick:Function = null)` は、合流ポイントを作成し、[task.pass](#taskprototypepass) が taskCount 回数以上呼ばれるまで待機します。  
+待機終了で callback を呼びます。[task.miss](#taskprototypemiss) が1度呼ばれると、待機失敗で callback を呼びます。
 
 - taskName にはタスク名を指定します。制限は特にありません
 - taskCount には 0 以上の数値を指定します。65535以上の値は指定できません
