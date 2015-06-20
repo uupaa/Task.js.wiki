@@ -4,5 +4,5 @@
 - [Task API](./Task)
 - [TaskMap API](./TaskMap)
 - [Junction API](./Junction)
-- [SharedBuffer](./SharedBuffer)
+- [Shared Buffer](./SharedBuffer)
 - [Error Handling](./ErrorHandling)
