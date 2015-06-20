@@ -127,5 +127,5 @@ TaskMap("invalid TaskMap", "a + b + c", {
 ```
 
 ```js
-> TypeError: Invalid user task. TaskMap_create(flow, map)
+> TypeError: Invalid user task
 ```
