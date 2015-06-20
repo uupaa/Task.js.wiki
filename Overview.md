@@ -49,7 +49,7 @@ Task.js には便利な機能が沢山あります。
 上下(親子)関係は [Junction](./Junction) で定義し、前後関係は [TaskMap](./TaskMap) で定義できます。またこれらを組み合わせてより複雑な連結式を構築できます。
 
 ```js
-var taskMap = {
+var map = {
     "麺ゆでる": function(task) { log("麺を茹でた"); task.pass(); },
     "盛り付け": function(task) { log("器に盛りつけた"); task.pass(); },
     "餃子": function(task) { log("餃子焼いた"); task.pass(); },
@@ -61,7 +61,6 @@ var order = new Task("🍜セットのオーダー入りました", 2, function(
     log("😃 お待たせしました、🍜セットです");
 });
 
-TaskMap("ラーメン作る",   "麺ゆでる > 盛り付け", mapData, order); // 麺ゆでる を実行後に 盛り付け を実行
-TaskMap("餃子と炒飯作る", "餃子 + 炒飯",        mapData, order); // 餃子 と 炒飯 を並列に調理
+TaskMap("ラーメン作る",   "麺ゆでる > 盛り付け", map, order); // 麺ゆでる を実行後に 盛り付け を実行
+TaskMap("餃子と炒飯作る", "餃子 + 炒飯",        map, order); // 餃子 と 炒飯 を並列に調理
 ```
-
