@@ -4,13 +4,13 @@ TaskMap を使うと、複数のタスクの並列動作や合流を文字列(DS
 # API
 
 ```js
-TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task
+TaskMap           = TaskMap;        // TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, arg:Any = null):Task
 TaskMap["create"] = TaskMap_create; // TaskMap.create(plan:TaskPlanString, map:FunctionObject|FunctionArray):TaskMapObject
 TaskMap["run"]    = TaskMap_run;    // TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function, taskArg:Any = null):Task
 ```
 
 # TaskMap
-`TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, taskArg:Any = null):Task` は、
+`TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject|FunctionArray, callback:Function = null, arg:Any = null):Task` は、
 flow をパースし、map に書かれたユーザタスクを順番に実行します。
 
 flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの実行順序を指定します。
@@ -19,7 +19,7 @@ flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの
 - `a + b` は、タスクa とタスクb を並列に実行します
 - `a > 1000 > b` は、タスクa を実行後に 1000ms 待ち、その後にタスクb を実行します。一定時間待機するタスクを挿入できます
 
-map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, [taskArg:Any](#taskarg), [cursor:UINT16](#cursor)) { ... } の形で呼び出します。
+map には `{ ユーザタスク名: 関数, ... }` を指定します。実行順番が来ると、function(task:Task, [arg:Any](#arg), [cursor:UINT16](#cursor)) { ... } の形で呼び出します。
 
 ```js
 TaskMap("MyTaskMap", "a > b + c + 1000 > d", {
@@ -45,12 +45,12 @@ TaskMap("Cursor", "a > b + c + 1000 > 10 > d", {
 ```
 
 
-## taskArg
+## arg
 
-TaskMap に taskArg を指定すると、任意の値を渡す事ができます。
+TaskMap に arg を指定すると、任意の値を渡す事ができます。
 
 ```js
-var taskArg = { a: 1, b: 2, c : 3, d: 4 };
+var arg = { a: 1, b: 2, c : 3, d: 4 };
 
 TaskMap("task with arg", "a > b + c > d", {
     a: function(task, arg) { console.log(arg.a); task.pass(); },
@@ -58,7 +58,7 @@ TaskMap("task with arg", "a > b + c > d", {
     c: function(task, arg) { console.log(arg.c); task.pass(); },
     d: function(task, arg) { console.log(arg.d); task.pass(); },
 }, function(error, buffer) {
-}, taskArg);
+}, arg);
 ```
 
 
@@ -124,5 +124,5 @@ TaskMap("invalid TaskMap", "a + b + c", {
 ```
 
 ```js
-> TypeError: Invalid user task. TaskMap_fromString(plan, map)
+> TypeError: Invalid user task. TaskMap_create(flow, map)
 ```
