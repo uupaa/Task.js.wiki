@@ -4,11 +4,13 @@ Task.js は非同期プログラミングを簡単にするライブラリです
 以下は、2つの非同期タスクが成功するまで待機し、関数finished をコールバックする例です。  
 
 ```js
-var task = new Task("🍚を炊きながら🐟を焼きます", 2, function finished(error) {
-      // タスクが2つ成功すると待ち合わせが完了し
-      // この関数がコールバックされます
-      log("😃ごはんですよーー");
-  });
+var callback = function(error) {
+  // タスクが2つ成功すると待ち合わせが完了し
+  // この関数がコールバックされます
+  log("😃ごはんですよーー");
+};
+
+var task = new Task("🍚を炊きながら🐟を焼きます", 2, callback);
 
 setTimeout(function() {
   log("🍚が炊けました");
