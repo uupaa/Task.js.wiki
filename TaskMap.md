@@ -63,26 +63,29 @@ TaskMap("task with arg", "a > b + c > d", {
 
 
 
-## 配列を使った省略記法
+## 直列タスクの flow を map から生成する
 
 ```js
 // before:
 function a(task) { task.pass(); }
 function b(task) { task.pass(); }
 function c(task) { task.pass(); }
+var flow = "a > b > c";
+var map = { a: a, b: b, c: c };
 
-TaskMap("直列タスク", "a > b > c", { a: a, b: b, c: c }, callback);
+TaskMap("直列タスク", flow, map, callback);
 ```
 
-上記のように順番に実行するタスクは、配列を使い、もっとシンプルに記述することができます。
+順番に実行する場合は、`Object.keys(map).join(">")` を使い map から flow を生成することができます。
 
 ```js
 // after:
 function a(task) { task.pass(); }
 function b(task) { task.pass(); }
 function c(task) { task.pass(); }
+var map = { a: a, b: b, c: c };
 
-TaskMap("直列タスク", "", [a, b, c], callback);
+TaskMap("直列タスク", Object.keys(map).join(">"), map, callback);
 ```
 
 ## 直列化したユーザタスクの失敗
