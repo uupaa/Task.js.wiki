@@ -50,9 +50,9 @@ TaskMap("Cursor", "a > b + c + 1000 > 10 > d", {
 TaskMap に arg を指定すると、任意の値を渡す事ができます。
 
 ```js
-var arg = { a: 1, b: 2, c : 3, d: 4 };
+var arg = { a: 1, b: 2, c: 3, d: 4 };
 
-TaskMap("task with arg", "a > b + c > d", {
+TaskMap("Task with arg", "a > b + c > d", {
     a: function(task, arg) { console.log(arg.a); task.pass(); },
     b: function(task, arg) { console.log(arg.b); task.pass(); },
     c: function(task, arg) { console.log(arg.c); task.pass(); },
