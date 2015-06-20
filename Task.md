@@ -46,9 +46,10 @@ Task["drop"] = function() { ... }; // Task.drop():void
 
 Task#done(error:Error|null):void は task.pass() または task.miss() として機能します。
 
-error が指定され Error オブジェクトなら `task.error = error; task.miss()` として機能します。該当しない場合は、task.pass() として機能します。
+error が Error オブジェクトなら `task.error = error; task.miss()` として機能します。  
+それ以外の場合は task.pass() として機能します。
 
-task.done を使うと、以下のようなコードがよりスッキリと記述できます。
+エラーハンドリングを行うコードは task.done でスッキリと記述できます。
 
 ```js
 // before:
