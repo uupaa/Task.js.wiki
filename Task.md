@@ -21,8 +21,10 @@ Task["prototype"] = Object.create(Task, {
     "missable":     { "set": function(v) { ... } }, // Task#missable:UINT16
     "finished":     { "get": function()  { ... } }, // Task#finished:Boolean
     // --- closure function ---
-    "passfn":       { "get": function()  { ... } }, // Task#passfn:TaskPassClosureFunction
-    "missfn":       { "get": function()  { ... } }, // Task#missfn:TaskMissClosureFunction
+    "passfn":       { "get": function()  { ... } }, // Task#passfn:Function
+    "missfn":       { "get": function()  { ... } }, // Task#missfn:Function
+    "donefn":       { "get": function()  { ... } }, // Task#donefn:Function
+
 });
 Task["dump"] = function() { ... }; // Task.dump():TaskSnapShotSet
 Task["drop"] = function() { ... }; // Task.drop():void
@@ -257,6 +259,19 @@ function foo(passfn, missfn) {
 ## Task.prototype.missfn
 
 Task#missfn:Function は this を bind した miss を返します。
+
+## Task.prototype.donefn
+
+Task#donefn:Function は this を bind した done を返します。
+
+```js
+var task = new Task("Task#donefn");
+
+var fn = task.donefn; // var fn = task.done.bind(task); と等価です
+ 
+setTimeout(fn, 1000); // 1000ms 後に task.done() が実行され、待機成功で終了します
+```
+
 
 ## Task.dump
 
