@@ -292,8 +292,8 @@ console.log( Task.dump() ); // { task1, task2 }
 
 task1.pass();
 
-// 10秒ほどまってから、もういちど Task.dump() を行うと、
-// 恐らく task1 は GC され消えています
+// しばらく(恐らく10秒ほど)まってから、もういちど Task.dump() を行うと、
+// task1 は GC され、消えているでしょう
 setTimeout(function() {
     console.log( Task.dump() ); // { task2 }
 }, 10 * 1000);
