@@ -286,5 +286,15 @@ var task1 = new Task("in progress task 1");
 var task2 = new Task("in progress task 2");
 
 
+// この時点で Task.dump() を行うと 2つの task が登録されている事がわかります
 console.log( Task.dump() ); // { task1, task2 }
+
+
+task1.pass();
+
+// 10秒ほどまってから、もういちど Task.dump() を行うと、
+// 恐らく task1 は GC され消えています
+setTimeout(function() {
+    console.log( Task.dump() ); // { task2 }
+}, 10 * 1000);
 ```
