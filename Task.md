@@ -298,3 +298,5 @@ setTimeout(function() {
     console.log( Task.dump() ); // { task2 }
 }, 10 * 1000);
 ```
+
+![](http://gyazo.com/55d1f6352c7f35bf6b68f2c0ab5ea743.png)
