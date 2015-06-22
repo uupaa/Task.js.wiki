@@ -26,8 +26,7 @@ Task["prototype"] = Object.create(Task, {
     "donefn":       { "get": function()  { ... } }, // Task#donefn:Function
 
 });
-Task["dump"] = function() { ... }; // Task.dump():TaskSnapShotSet
-Task["drop"] = function() { ... }; // Task.drop():void
+Task["dump"] = function() { ... }; // Task.dump():TaskSnapShotWeakSet
 ```
 
 
@@ -275,8 +274,10 @@ setTimeout(fn, 1000); // 1000ms 後に task.done() が実行され、待機成�
 
 ## Task.dump
 
-Task.dump():TaskSnapShotSet は、現在待機状態にある Task のインスタンスの一覧(スナップショット)を返します。
+Task.dump():TaskSnapShotWeakSet は、現在待機状態にある Task のインスタンスの一覧(スナップショット)を返します。
 この関数を使うと、どのタスクが待ち状態のままになっているか調べる事ができます。
+ 
+戻り値は WeakSet です。WeakSet の内容は、どこからも参照されなくなった状態になると自動的に消滅します。
 
 この関数はデバッグ用です。
 
@@ -286,19 +287,4 @@ var task2 = new Task("in progress task 2");
 
 
 console.log( Task.dump() ); // { task1, task2 }
-```
-
-## Task.drop
-
-Task.drop():void は、スナップショットを生成するための情報を削除します。
-
-この関数はデバッグ用です。
-
-```js
-var task1 = new Task();
-var task2 = new Task();
-
-Task.drop();
-
-console.log( Task.dump() ); // {}
 ```
