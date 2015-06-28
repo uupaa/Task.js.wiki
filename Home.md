@@ -34,16 +34,17 @@ setTimeout(function() {
 
 ```js
 // 材料の下ごしらえを並行に行い、材料が揃ったら鍋にいれて、煮込みます
-var flow = "イモ + 人参 + 玉ねぎ + お肉 > 鍋に投入 > ルー投入 > 煮込む";
+var flow = "準備 > イモ + 人参 + 玉ねぎ + お肉 > 鍋に投入 > ルー投入 > 煮込む";
 var recipe = {
-  "イモ":     function(task) { log("🍠 の皮をむいて刻んだよ"); task.pass(); },
-  "人参":     function(task) { log("人参を刻んだよ");          task.pass(); },
-  "玉ねぎ":   function(task) { log("😭 玉ねぎを刻んだよ 😭");  task.pass(); },
-  "お肉":     function(task) { log("🍖 の表面に焼き色つけたよ"); task.pass(); },
-  "鍋に投入": function(task) { log("材料を 🍲 に入れたよ");    task.pass(); },
-  "ルー投入": function(task) { log("ルーを入れたよ");          task.pass(); },
+  "準備":     function(task) { log("🙌🚿 手を洗った"); task.pass(); },
+  "イモ":     function(task) { log("🍠 の皮をむいて刻んだ"); task.pass(); },
+  "人参":     function(task) { log("人参を刻んだ"); task.pass(); },
+  "玉ねぎ":   function(task) { log("😭 玉ねぎを刻んだ 😭"); task.pass(); },
+  "お肉":     function(task) { log("🍖 の表面に焼き色つけた"); task.pass(); },
+  "鍋に投入": function(task) { log("材料を 🍲 に入れた"); task.pass(); },
+  "ルー投入": function(task) { log("ルーを入れた"); task.pass(); },
   "煮込む":   function(task) { setTimeout(function() {
-                                 log("コトコト煮込んだよ");   task.pass();
+                                 log("コトコト煮込んだ"); task.pass();
                               }, 10); },
 };
 
