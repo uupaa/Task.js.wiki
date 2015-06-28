@@ -36,7 +36,7 @@ setTimeout(function() {
 // 材料の下ごしらえを並行に行い、材料が揃ったら鍋にいれて、煮込みます
 var flow = "準備 > イモ + 人参 + 玉ねぎ + お肉 > 鍋に投入 > ルー投入 > 煮込む";
 var recipe = {
-  "準備":     function(task) { log("🙌🚿 手を洗った"); task.pass(); },
+  "準備":     function(task) { log("🙌🚿 手と材料を洗った"); task.pass(); },
   "イモ":     function(task) { log("🍠 の皮をむいて刻んだ"); task.pass(); },
   "人参":     function(task) { log("人参を刻んだ"); task.pass(); },
   "玉ねぎ":   function(task) { log("😭 玉ねぎを刻んだ 😭"); task.pass(); },
