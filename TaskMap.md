@@ -3,8 +3,11 @@ TaskMap を使うと、複数のタスクの並列動作や合流を文字列(DS
 
 ## Namespace
 
-TaskMap オブジェクトは、WebModule 名前空間以下に配置(`GLOBAL.WebModule.TaskMap`)されています。  
-[GLOBAL 名前空間](https://github.com/uupaa/WebModule/wiki/WebModuleIdiom)に直接配置(`GLOBAL.TaskMap`)するには、TaskMap.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を実行してください。
+TaskMap オブジェクトは、WebModule 名前空間以下に配置(`WebModule.TaskMap`)されています。  
+
+TaskMap.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を行うと、
+TaskMap オブジェクトを [GLOBAL 名前空間以下に直接配置](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global) できます。
+
 
 ## API
 
