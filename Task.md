@@ -1,10 +1,10 @@
 ## Namespace
 
-Task オブジェクトは、WebModule 名前空間以下に配置(`global.WebModule.Task`)されています。  
-グローバル空間に直接配置(`global.Task`)するには、Task.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を実行してください。
+Task オブジェクトは、WebModule 名前空間以下に配置(`GLOBAL.WebModule.Task`)されています。  
+[GLOBAL 名前空間](https://github.com/uupaa/WebModule/wiki/WebModuleIdiom)に直接配置(`GLOBAL.Task`)するには、Task.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を実行してください。
+
 
 ## API
-
 
 ```js
 Task["prototype"] = Object.create(Task, {
