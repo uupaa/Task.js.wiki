@@ -1,7 +1,12 @@
 TaskMap を使うと、複数のタスクの並列動作や合流を文字列(DSL)で記述できるようになります。
 ソースコードを読むだけでは把握しづらい複雑な非同期処理を、さらにシンプルに記述できます。
 
-# API
+## Namespace
+
+TaskMap オブジェクトは、WebModule 名前空間以下に配置(`GLOBAL.WebModule.TaskMap`)されています。  
+[GLOBAL 名前空間](https://github.com/uupaa/WebModule/wiki/WebModuleIdiom)に直接配置(`GLOBAL.TaskMap`)するには、TaskMap.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を実行してください。
+
+## API
 
 ```js
 TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject, callback:Function = null, arg:Any = null):Task
