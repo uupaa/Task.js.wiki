@@ -13,11 +13,12 @@ TaskMap.run(taskName:String, taskMap:TaskMapObject, callback:Function = null, ar
 `TaskMap(taskName:TaskNameString, flow:TaskFlowDSLString, map:FunctionObject, callback:Function = null, arg:Any = null):Task` は、
 flow をパースし、map に書かれたユーザタスクを順番に実行します。
 
-flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの実行順序を指定します。
+flow には 直列記号 `>` と 並列記号 `+` 記号を使い、タスクの実行順序を指定します。`>` は `->` とすることもできます。 
 
-- `a > b` は、タスクa を実行後にタスクb を実行します
+- `a > b` は、タスクa を実行後にタスクb を実行します。`a -> b` も同様です
 - `a + b` は、タスクa とタスクb を並列に実行します
 - `a > 1000 > b` は、タスクa を実行後に 1000ms 待ち、その後にタスクb を実行します。一定時間待機するタスクを挿入できます
+    - 数値を指定するとその時間だけスリープする空タスクを作る事ができます
 - flow に指定する識別子と記号は、それぞれが空白で区切られている必要があります
     - "a>b>c" はエラーになります。"a > b > c" と指定してください
 
