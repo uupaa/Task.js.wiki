@@ -203,7 +203,7 @@ task.pass();
 
 ## Task.prototype.extend
 
-Task#extend:UINT16 は、現在の [taskCount](#new-task) の値に、与えられたを追加します。
+Task#extend:UINT16 は、現在の [taskCount](#new-task) の値に、引数で指定された taskCount の値を追加します。
 
 ```js
 var task = new Task("Task#extend", 1);
