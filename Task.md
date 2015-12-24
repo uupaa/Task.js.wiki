@@ -12,25 +12,25 @@ To invoke more easily, [it can also be placed in global.Task](https://github.com
 
 ## API
 
-- [Task](#task)(**taskName**:String = "", **taskCount**:UINT16 = 1, **callback**:Function|Task = null, **tick**:Function = null):Task
+- [new Task](#new-task)(taskName, taskCount, callback, tick) - 新しい Task インスタンスを生成します
     - flow state
-        - [Task#pass](#taskprototypepass)():void
-        - [Task#miss](#taskprototypemiss)():void
-        - [Task#exit](#taskprototypeexit)():void
-        - [Task#done](#taskprototypedone)(err:Error|null):void
+        - [Task#done](#taskprototypedone)(error) - 引数に応じてタスクの待機成功数または待機失敗数を+1します
+        - [Task#pass](#taskprototypepass)() - タスクの待機成功数を+1します
+        - [Task#miss](#taskprototypemiss)() - タスクの待機失敗数を+1します
+        - [Task#exit](#taskprototypeexit)() - タスクを強制的に終了します
     - accessor
-        - [Task#name](#taskprototypename):String
-        - [Task#error](#taskprototypeerror):Error
-        - [Task#state](#taskprototypestate):String - `""`(in progress), `"pass"`, `"miss"`, `"exit"`
-        - [Task#buffer](#taskprototypebuffer):Array|Any
-        - [Task#extend](#taskprototypebuffer):UINT16
-        - [Task#missable](#taskprototypemissable):UINT16
-        - [Task#finished](#taskprototypefinished):Boolean
+        - [Task#name](#taskprototypename):String - taskName を返します
+        - [Task#error](#taskprototypeerror):Error - タスクの失敗理由の設定と取得ができます
+        - [Task#state](#taskprototypestate):String - タスクの待機状態を返します。`""`(in progress), `"pass"`, `"miss"`, `"exit"`
+        - [Task#buffer](#taskprototypebuffer):Array|Any - バッファの設定と取得ができます
+        - [Task#extend](#taskprototypeextend):UINT16 - タスクの待機数(taskCount)を追加します
+        - [Task#missable](#taskprototypemissable):UINT16 - タスクの待機失敗可能数を追加します
+        - [Task#finished](#taskprototypefinished):Boolean - 待機終了でtrueを返します
     - closure function
-        - [Task#passfn](#taskprototypepassfn):Function
-        - [Task#missfn](#taskprototypemissfn):Function
-        - [Task#donefn](#taskprototypedonefn):Function
-- [Task.dump](#taskdump)():TaskSnapShotWeakSet
+        - [Task#donefn](#taskprototypedonefn):Function - this を束縛済みの task.done 関数を返します
+        - [Task#passfn](#taskprototypepassfn):Function - this を束縛済みの task.pass 関数を返します
+        - [Task#missfn](#taskprototypemissfn):Function - this を束縛済みの task.miss 関数を返します
+- [Task.dump](#taskdump)():TaskSnapShotWeakSet - タスクのスナップショットを返します
 
 
 ## new Task
@@ -265,6 +265,19 @@ function _download(url, cursor, task) {
 }
 ```
 
+## Task.prototype.donefn
+
+Task#donefn:Function は this を束縛した done 関数を返します。donefn の返す関数を呼ぶと task.done() が実行されます。
+
+```js
+var task = new Task("Task#donefn");
+
+var donefn = task.donefn; // var fn = task.done.bind(task); と等価です
+
+setTimeout(donefn, 1000); // 1秒後に task.done() が実行され、待機成功で終了します
+```
+
+
 ## Task.prototype.passfn
 
 Task#passfn:Function は this を束縛した pass 関数を返します。passfn の返す関数を呼ぶと task.pass() が実行されます。
@@ -291,18 +304,6 @@ foo( task.passfn, task.missfn );
 function foo(passfn, missfn) {
     missfn(); // 待機失敗で終了します
 }
-```
-
-## Task.prototype.donefn
-
-Task#donefn:Function は this を束縛した done 関数を返します。donefn の返す関数を呼ぶと task.done() が実行されます。
-
-```js
-var task = new Task("Task#donefn");
-
-var donefn = task.donefn; // var fn = task.done.bind(task); と等価です
-
-setTimeout(donefn, 1000); // 1秒後に task.done() が実行され、待機成功で終了します
 ```
 
 
@@ -333,3 +334,4 @@ setTimeout(function() {
 ```
 
 ![](http://gyazo.com/55d1f6352c7f35bf6b68f2c0ab5ea743.png)
+
