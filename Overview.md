@@ -52,10 +52,10 @@ Task.js には便利な機能が沢山あります。
 // 🍜セット = ラーメン + チャーハン + 餃子 を作ります
  
 var recipe = {
-    "麺ゆでる": function(task) { log("麺を茹でた"); task.pass(); },
+    "麺ゆでる": function(task) { log("麺を茹でた");    task.pass(); },
     "盛り付け": function(task) { log("器に盛りつけた"); task.pass(); },
-    "餃子": function(task) { log("餃子焼いた"); task.pass(); },
-    "炒飯": function(task) { log("炒飯作った"); task.pass(); },
+    "餃子":     function(task) { log("餃子焼いた");    task.pass(); },
+    "炒飯":     function(task) { log("炒飯作った");    task.pass(); },
 };
 
 var order = new Task("🍜セットのオーダー入りました", 2, function(error) {
