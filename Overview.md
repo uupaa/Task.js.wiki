@@ -28,8 +28,7 @@ task.pass();
 - 上記の例では task.miss() を1回呼ぶと**待機失敗**で待ち合わせが終了し、callback が呼ばれます
 - callback(error, buffer) は、待機成功で null, 待機失敗で Error オブジェクトになります
 
-Task.js の基礎はたったのこれだけです。  
-ね? 簡単でしょう?
+Task.js の基礎はたったこれだけです。簡単でしょう?
 
 ## もっと便利に使う
 
@@ -42,9 +41,9 @@ Task.js には便利な機能が沢山あります。
 - データを溜めて取り出す - [task.buffer](./Task#taskprototypebuffer), callback(, buffer)
 - 待機状態のタスクをダンプする - [Task.dump](./Task#taskdump)
 
-## 上下と前後の関係を定義可能
+## 階層構造を定義できます
 
-タスクどうしを連結して使用する事も可能です。
+タスクどうしを連結し、階層構造を持たせる事が可能です。
 
 上下(親子)関係は [Junction](./Junction) で定義し、前後関係は [TaskMap](./TaskMap) で定義できます。またこれらを組み合わせてより複雑な連結式を構築できます。
 
