@@ -21,7 +21,8 @@ To invoke more easily, [it can also be placed in global.Task](https://github.com
     - accessor
         - [Task#name](#taskprototypename):String - taskName を返します
         - [Task#error](#taskprototypeerror):Error - タスクの失敗理由の設定と取得ができます
-        - [Task#state](#taskprototypestate):String - タスクの待機状態を返します。`""`(in progress), `"pass"`, `"miss"`, `"exit"`
+        - [Task#state](#taskprototypestate):String - タスクの待機状態を返します。  
+          戻り値は `""`(in progress), `"pass"`, `"miss"`, `"exit"` のいずれかになります
         - [Task#buffer](#taskprototypebuffer):Array|Any - バッファの設定と取得ができます
         - [Task#extend](#taskprototypeextend):UINT16 - タスクの待機数(taskCount)を追加します
         - [Task#missable](#taskprototypemissable):UINT16 - タスクの待機失敗可能数を追加します
