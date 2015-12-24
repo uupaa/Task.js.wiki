@@ -1,86 +1,58 @@
+Task は非同期プログラミングを簡単にします。  
+非同期処理をノードツリーのように階層化したり、親子関係を持たせる事ができます。
+また非同期処理の待ち合わせを行う事ができます。
+
 ## Namespace
 
-Task オブジェクトは、WebModule 名前空間以下に配置(`WebModule.Task`)されています。  
+Task is located in global.WebModule.Task.
+To invoke more easily, [it can also be placed in global.Task](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global).
 
-Task.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を行うと、
-Task オブジェクトを [GLOBAL 名前空間以下に直接配置](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global) できます。
-
-
-
-
+> Task は global.WebModule.Task にあります。
+> より手軽に呼び出せるように、[global.Task として配置することもできます](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)。
 
 ## API
 
-```js
-Task["prototype"] = Object.create(Task, {
-    "constructor":  { "value": Task      }, // new Task(taskName:String = "", taskCount:UINT16 = 1, callback:Function|Task = null, tick:Function = null):Task
-    // --- flow state ---
-    "done":         { "value": Task_done }, // Task#done(err:Error|null):void
-    "pass":         { "value": Task_pass }, // Task#pass():void
-    "miss":         { "value": Task_miss }, // Task#miss():void
-    "exit":         { "value": Task_exit }, // Task#exit():void
-    // --- accessor ---
-    "name":         { "get": function()  { ... } }, // Task#name:String
-    "error":        { "set": function(v) { ... } }, // Task#error:Error
-    "state":        { "get": function()  { ... } }, // Task#state:String - ""(in progress), "pass", "miss", "exit"
-    "buffer":       { "get": function()  { ... },   // Task#buffer:Array|Any
-                      "set": function(v) { ... } },
-    "extend":       { "set": function(v) { ... } }, // Task#extend:UINT16
-    "missable":     { "set": function(v) { ... } }, // Task#missable:UINT16
-    "finished":     { "get": function()  { ... } }, // Task#finished:Boolean
-    // --- closure function ---
-    "passfn":       { "get": function()  { ... } }, // Task#passfn:Function
-    "missfn":       { "get": function()  { ... } }, // Task#missfn:Function
-    "donefn":       { "get": function()  { ... } }, // Task#donefn:Function
-
-});
-Task["dump"] = function() { ... }; // Task.dump():TaskSnapShotWeakSet
-```
+- [Task](#task)(**taskName**:String = "", **taskCount**:UINT16 = 1, **callback**:Function|Task = null, **tick**:Function = null):Task
+    - flow state
+        - [Task#pass](#taskprototypepass)():void
+        - [Task#miss](#taskprototypemiss)():void
+        - [Task#exit](#taskprototypeexit)():void
+        - [Task#done](#taskprototypedone)(err:Error|null):void
+    - accessor
+        - [Task#name](#taskprototypename):String
+        - [Task#error](#taskprototypeerror):Error
+        - [Task#state](#taskprototypestate):String - `""`(in progress), `"pass"`, `"miss"`, `"exit"`
+        - [Task#buffer](#taskprototypebuffer):Array|Any
+        - [Task#extend](#taskprototypebuffer):UINT16
+        - [Task#missable](#taskprototypemissable):UINT16
+        - [Task#finished](#taskprototypefinished):Boolean
+    - closure function
+        - [Task#passfn](#taskprototypepassfn):Function
+        - [Task#missfn](#taskprototypemissfn):Function
+        - [Task#donefn](#taskprototypedonefn):Function
+- [Task.dump](#taskdump)():TaskSnapShotWeakSet
 
 
 ## new Task
 
-`new Task(taskName:String = "", taskCount:UINT16 = 1, callback:Function|Task = null, tick:Function = null)` は合流ポイントを作成し [task.pass](#taskprototypepass) が taskCount 回数以上呼ばれるまで待機します。  
-待機終了で callback を呼びます。[task.miss](#taskprototypemiss) が1度呼ばれると待機失敗で callback を呼びます。
+new Task(**taskName**:String = "", **taskCount**:UINT16 = 1, **callback**:Function|Task = null, **tick**:Function = null) は合流ポイントを作成し
+[Task#pass](#taskprototypepass) が **taskCount** 回数以上呼ばれるまで待機します。  
+待機終了で **callback** を呼びます。[Task#miss](#taskprototypemiss) が1度呼ばれると待機失敗で **callback** を呼びます。
 
-- taskName にはタスク名を指定します。制限は特にありません
-- taskCount には待ち合わせる数を 1 〜 65535 の範囲で指定します。0 は 1 とみなします
-- callback には callback(error:Error, buffer:Any):void の形でコールバックされる関数を指定します
-  - error には待機成功で null が、失敗で Errorオブジェクトが格納されています
-  - buffer には [task.buffer](#taskprototypebuffer) が渡されます
-- tick(task:Task):void を指定すると [task.pass](#taskprototypepass) または [task.miss](#taskprototypemiss) が呼ばれる度にコールバックを行います
-
-
-## Task.prototype.done
-
-Task#done(error:Error|null):void は task.pass() または task.miss() として機能します。
-
-error が Error オブジェクトなら `task.error = error; task.miss()` として機能します。  
-それ以外の場合は task.pass() として機能します。
-
-エラーハンドリングを行うコードは task.done でスッキリと記述できます。
-
-```js
-// before:
-function foo(error) {
-    if (error) {
-        task.error = error;
-        task.miss();
-    } else {
-        task.pass();
-    }
-}
-
-// after:
-function foo(error) {
-    task.done(error);
-}
-```
+- **taskName** にはユーザタスクを識別するための名前を指定します。デバッグで役立ちます
+- **taskCount** には待ち合わせるタスク数を 1 〜 65535 の範囲で指定します。0 は 1 とみなします
+- **callback** はタスク完了でコールバックする関数を指定します
+    - **callback**(**error**:Error, **buffer**:Any):void の形でコールバックされる関数を指定します
+        - **error** には待機成功で null が、待機失敗で Errorオブジェクトが格納されています
+        - **buffer** には [Task#buffer](#taskprototypebuffer) が渡されます
+- **tick**(task:Task):void は状態が変化する直前のタイミングでコールバックする関数です
+    - **tick**(task:Task):void の形でコールバックされる関数を指定します
+    - 状態の更新は [Task#pass](#taskprototypepass), [Task#miss](#taskprototypemiss), [Task#done](#taskprototypedone) の直後に発生します
 
 
 ## Task.prototype.pass
 
-Task#pass():void は、待機成功数を +1 します。待機成功数 が [taskCount](#new-task) 以上になると、待機成功で終了し callback(null, task.buffer) を実行します。
+Task#pass():void は待機成功数を +1 します。待機成功数が [**taskCount**](#new-task) 以上になると待機成功で終了し **callback**(null, task.buffer):void を実行します。
 
 ```js
 var task = new Task("Task#pass", 1, function(error, buffer) { // error = null, buffer = []
@@ -91,7 +63,7 @@ task.pass(); // 待機成功で終了
 
 ## Task.prototype.miss
 
-Task#miss():void は、待機失敗数を +1 します。待機失敗数 が [missable](#taskprototypemissable) 以上になると、待機失敗で終了し callback(task.error, task.buffer) を実行します。
+Task#miss():void は待機失敗数を +1 します。待機失敗可能数が [**missable**](#taskprototypemissable) 以上になると待機失敗で終了し **callback**(task.error, task.buffer):void を実行します。
 
 ```js
 var task = new Task("Task#miss", 1, function(error, buffer) { // error = new Error("miss"), buffer = []
@@ -102,23 +74,42 @@ task.miss(); // 待機失敗で終了
 
 ## Task.prototype.exit
 
-Task#exit():void は、待機失敗で強制終了し callback(task.error, task.buffer) を実行します。
+Task#exit():void は待機失敗で終了し callback(task.error, task.buffer) を実行します。
 
-このメソッドは [missable](#taskprototypemissable) の値を無視します。
+このメソッドは待機失敗可能数 [**missable**](#taskprototypemissable) の値を無視して、待機を強制終了させる事ができます。
 
 ```js
 var task = new Task("too many tasks", 100, function(error, buffer) {
         console.log(error.message); // "exit"
     });
 
-task.missable = 100;
-task.exit(); // 強制終了 -> callback(new Error("exit"), task.buffer)
+task.missable = 100; // 100回失敗するまで耐える
+task.exit();         // 強制終了 -> callback(new Error("exit"), task.buffer)
 ```
 
+## Task.prototype.done
+
+Task#done(**error**:Error|null):void は、**error** の値に応じて task.pass() か task.miss() として機能します。
+
+- error が Error オブジェクト以外なら、`task.pass()` として機能します。
+- error が Error オブジェクトなら `task.error = error; task.miss()` として機能します
+
+エラーハンドリングを行うコードは `task.done` を使う事でスッキリと記述できます。
+
+```js
+// if (error) {
+//     task.error = error;
+//     task.miss();
+// } else {
+//     task.pass();
+// }
+
+task.done(error);
+```
 
 ## Task.prototype.name
 
-Task#name:String は [taskName](#new-task) を返します。
+Task#name:String は [taskName](#new-task) を返します。read-onlyです。
 
 ```js
 var task = new Task("Task#name");
@@ -132,24 +123,24 @@ Task#error:Error は 失敗理由の設定と取得ができます。デフォ�
 
 ```js
 var task = new Task("Task#error", 1, function(error) {
-        console.log(error.message); // "?"
+        console.log(error.message); // "error-reason"
     });
 
-task.error = new Error("?");
+task.error = new Error("error-reason");
 
-console.log( taks.error.message ); // "?"
+console.log( taks.error.message ); // "error-reason"
 
 task.miss(); // 待機失敗で終了
 ```
 
 ## Task.prototype.state
 
-Task#state:String は、現在の待ち合わせ状態を返します。デフォルトは "" です。  
+Task#state:String は、待機状態を返します。デフォルトは "" です。  
 返される文字列は "", "pass", "miss", "exit" の 4種類です。
 
-| Task#state   | Task#finished | 状態                |
-|--------------|---------------|---------------------|
-| ""           | false         | 待機中(in progress)  |
+| Task#state   | Task#finished | 状態           |
+|--------------|---------------|----------------|
+| ""           | false         | 待機中(in progress) |
 | "pass"       | true          | 待機成功で終了 |
 | "miss"       | true          | 待機失敗で終了 |
 | "exit"       | true          | 待機失敗で終了 |
@@ -186,7 +177,8 @@ console.log( task.finished ); // true;
 
 Task#buffer:Any は、バッファの設定と取得を行います。デフォルト値は空の配列(`[]`)です。
 
-待機終了後にアクセスすると、空の配列を返します。
+以下は、task.buffer の配列に要素を格納し、callback の引数から task.buffer の要素を取得しているコードです。  
+待機終了からしばらくすると task.buffer の内容は解放(GC)されます。
 
 ```js
 var task = new Task("", 1, function(error, buffer) {
@@ -195,15 +187,20 @@ var task = new Task("", 1, function(error, buffer) {
 
 task.buffer.push(1, 2, 3);
 task.pass();
+
+// 待機終了後しばらくすると task.buffer の内容は初期化されます
+setTimeout(function() {
+    console.log( task.buffer.length ); // -> 0
+}, 1000);
 ```
 
-[Junction](./Junction) を使い連結している場合は、連結している Task と buffer を共有した状態になります。
+[Junction](./Junction) で各タスクを連結している場合は、連結している Task と buffer を共有した状態になります。
 
-[SharedBuffer](./SharedBuffer)を参照してください。
+[SharedBuffer](./SharedBuffer) も参照してください。
 
 ## Task.prototype.extend
 
-Task#extend:UINT16 は、現在の [taskCount](#new-task) の値に、引数で指定された taskCount の値を追加します。
+Task#extend:UINT16 は、現在の [taskCount](#new-task) の値(待機数)に、引数で指定された値を追加します。
 
 ```js
 var task = new Task("Task#extend", 1);
@@ -212,7 +209,7 @@ task.extend = 2; // taskCount は 3 になります。3 = 1 + 2
 
 task.pass();
 task.pass();
-task.pass();
+task.pass(); // 待機終了
 ```
 
 task.extend は、次々にタスクが追加されるケースで有用です。
@@ -222,7 +219,7 @@ task.extend は、次々にタスクが追加されるケースで有用です�
 
 ## Task.prototype.missable
 
-Task#missable:UINT16 は、現在の missable の値(待機失敗可能数)に、与えられたを追加します。デフォルト値は0です。
+Task#missable:UINT16 は、現在の missable の値(待機失敗可能数)に引数で与えられた値を追加します。missable のデフォルト値は0です。
 
 missable が 0 の状態では [task.miss](#taskprototypemiss) が1度呼ばれると、待機失敗で終了します。
 
@@ -241,17 +238,36 @@ task.miss(); // missable が 1 なので、1度目の失敗は許容されます
 task.pass(); // 待機成功で終了します
 ```
 
-Task#missable を使うと **ある程度は失敗するかもしれない** 処理を簡単に記述できます。
+Task#missable を使うと **ある程度は失敗する可能性のある** 処理を簡単に記述できます。
 
-例:
 
-- CDN1 がだめなら CDN2 から画像をダウンロードする
-- 2回までは失敗を許容する、3回目で諦める
+```js
+// 画像をCDN1からダウンロードできない場合は、CDN2からダウンロードする
+var task = new Task("image download from CDN", 1, function(error, buffer) {
+    console.log("done");
+});
+task.missable = 1; // 失敗を1度まで許容する
 
+_download(["//cdn1.example.com/images/a.png",
+           "//cdn2.example.com/images/a.png"], 0, task);
+
+function _download(url, cursor, task) {
+    // call fetch(url, callback, errorCallback):void function
+    fetch(url[cursor], function(res) {
+        task.buffer.push(res);
+        task.pass();
+    }, function(error) {
+        task.miss();
+        if (!task.finished) {
+            _download(url, cursor + 1, task);
+        }
+    });
+}
+```
 
 ## Task.prototype.passfn
 
-Task#passfn:Function は this を bind した pass を返します。
+Task#passfn:Function は this を束縛した pass 関数を返します。passfn の返す関数を呼ぶと task.pass() が実行されます。
 
 ```js
 var task = new Task("Task#passfn");
@@ -265,34 +281,43 @@ function foo(passfn, missfn) {
 
 ## Task.prototype.missfn
 
-Task#missfn:Function は this を bind した miss を返します。
+Task#missfn:Function は this を束縛した miss 関数を返します。missfn の返す関数を呼ぶと task.miss() が実行されます。
+
+```js
+var task = new Task("Task#missfn");
+
+foo( task.passfn, task.missfn );
+
+function foo(passfn, missfn) {
+    missfn(); // 待機失敗で終了します
+}
+```
 
 ## Task.prototype.donefn
 
-Task#donefn:Function は this を bind した done を返します。
+Task#donefn:Function は this を束縛した done 関数を返します。donefn の返す関数を呼ぶと task.done() が実行されます。
 
 ```js
 var task = new Task("Task#donefn");
 
-var fn = task.donefn; // var fn = task.done.bind(task); と等価です
- 
-setTimeout(fn, 1000); // 1000ms 後に task.done() が実行され、待機成功で終了します
+var donefn = task.donefn; // var fn = task.done.bind(task); と等価です
+
+setTimeout(donefn, 1000); // 1秒後に task.done() が実行され、待機成功で終了します
 ```
 
 
 ## Task.dump
 
 Task.dump():TaskSnapShotWeakSet は、現在待機状態にある Task のインスタンスの一覧(スナップショット)を返します。
-この関数を使うと、どのタスクが待ち状態のままになっているか調べる事ができます。
- 
-戻り値は WeakSet です。不要になると自動的に GC されます。
+この関数を使うと、タスクの状態を調べる事ができます。
 
-この関数はデバッグ用です。
+- この関数はデバッグ用です
+- 終了しない(実行したままになっている)タスクを調査することができます
+- 戻り値は WeakSet です。不要になると自動的に GC されます
 
 ```js
 var task1 = new Task("in progress task 1");
 var task2 = new Task("in progress task 2");
-
 
 // この時点で Task.dump() を行うと 2つの task が登録されている事がわかります
 console.log( Task.dump() ); // { task1, task2 }
