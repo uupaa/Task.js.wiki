@@ -12,9 +12,9 @@ To invoke more easily, [it can also be placed in global.Task](https://github.com
 
 ## API
 
-- [new Task](#new-task)(taskName, taskCount, callback, tick) - 新しい Task インスタンスを生成します
+- [new Task](#new-task)(**taskName**, **taskCount**, **callback**, **tick**) - 新しい Task インスタンスを生成します
     - flow state
-        - [Task#done](#taskprototypedone)(error) - 引数に応じてタスクの待機成功数または待機失敗数を+1します
+        - [Task#done](#taskprototypedone)(**error**) - 引数に応じてタスクの待機成功数または待機失敗数を+1します
         - [Task#pass](#taskprototypepass)() - タスクの待機成功数を+1します
         - [Task#miss](#taskprototypemiss)() - タスクの待機失敗数を+1します
         - [Task#exit](#taskprototypeexit)() - タスクを強制的に終了します
