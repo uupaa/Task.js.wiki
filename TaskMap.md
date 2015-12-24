@@ -11,7 +11,7 @@ To invoke more easily, [it can also be placed in global.TaskMap](https://github.
 
 ## API
 
-- [TaskMap](#taskmap)(**taskName**:TaskNameString, **flow**:TaskFlowDSLString, **map**:FunctionObject, **callback**:Function = null):[Task](./Task#task)
+- [TaskMap](#taskmap)(**taskName**, **flow**, **map**, **callback**) - 一連のタスクを計画的に実行します
 
 ## TaskMap
 
@@ -144,4 +144,5 @@ TaskMap("invalid TaskMap", "unknown_task > bad_arguments_task", {
 
 > TypeError: Invalid user task
 ```
+
 
