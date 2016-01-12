@@ -7,8 +7,8 @@ Task は非同期プログラミングを簡単にします。
 Task is located in global.WebModule.Task.
 To invoke more easily, [it can also be placed in global.Task](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global).
 
-> Task は global.WebModule.Task にあります。
-> より手軽に呼び出せるように、[global.Task として配置することもできます](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)。
+> Task の名前空間は global.WebModule.Task です。
+> より手軽に呼び出せるように、[global.Task に配置することも可能です](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)。
 
 ## API
 
