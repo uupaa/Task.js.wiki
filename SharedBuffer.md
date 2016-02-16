@@ -1,4 +1,4 @@
-このエントリでは、[Junction](./Junction) 使用時に、buffer が共有される件について説明します。
+このエントリでは、[Junction](./Junction) と TaskMap 使用時に、buffer が共有される件について説明します。
 
 Junction を使い Task に階層構造をもたせた場合は、それぞれの Task は1つの同じ buffer を共有した状態 になります。これを Task における **SharedBuffer** と呼びます。
 
@@ -21,4 +21,52 @@ task2.push("value2");      // junction.buffer = ["junction", "value1", "value2"]
 
 task1.pass();
 task2.pass();
+```
+
+
+## SharedBuffer in TaskMap
+
+TaskMap から呼び出されるサブタスク(getUserID, getPassCode, verify) の task.buffer は SharedBuffer になっています。
+
+```js
+TaskMap("", "getUserID > getPassCode > verify", {
+    getUserID: (task) => {
+        task.buffer.user = { id: 1 };           // add task.buffer.user
+        task.pass();
+    },
+    getPassCode: (task) => {
+        task.buffer.pass = { code: 1234 };      // add task.buffer.pass
+        task.pass();
+    },
+    verify: (task) => {
+        task.buffer.unlocked = false;           // add task.buffer.locked
+        if (task.buffer.user.id   === 1 &&
+            task.buffer.pass.code === 1234) {
+            task.buffer.unlocked = true;
+        }
+        task.pass();
+    },
+}, (error, buffer) => {
+    console.log("unlocked state: ", buffer.unlocked);
+});
+```
+
+`[1]` のように、task.buffer に値やObjectを代入し共有状態を解除すると、エラー(`TypeError("Shared buffer has been unlinked")`) が発生します。`[2]`のように修正し、共有を解除しないようにしてください。
+
+```js
+TaskMap("", "getUserID > getPassCode > verify", {
+    getUserID: (task) => {
+        // [1]. このコードはエラーになります
+        // task.buffer = { id: 1 }; // NG. unlink SharedBuffer
+
+        // [2]. このようにしてください
+        // task.buffer.id = 1; // OK
+
+        task.pass();
+    },
+    getPassCode: (task) => { },
+    verify: (task) => { },
+}, (error, buffer) => {
+    console.log("unlocked state: ", buffer.unlocked);
+});
 ```
