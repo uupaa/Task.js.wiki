@@ -1,6 +1,6 @@
 このエントリでは、[Junction](./Junction) 使用時に、buffer が共有される件について説明します。
 
-Junction を使い Task に階層構造をもたせた場合は、それぞれの Task は1つの同じ buffer を共有した状態 になります。これを Task における SharedBuffer と呼びます。
+Junction を使い Task に階層構造をもたせた場合は、それぞれの Task は1つの同じ buffer を共有した状態 になります。これを Task における **SharedBuffer** と呼びます。
 
 この状態では、  
 task1.push("value1") は junction.push("value1") と同じ結果になり、  
