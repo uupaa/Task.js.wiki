@@ -51,7 +51,7 @@ TaskMap("", "getUserID > getPassCode > verify", {
 });
 ```
 
-`[1]` のように **task.buffer** に値や Object を代入し共有状態を解除すると、エラー(`ReferenceError("Shared buffer has been unlinked")`) が発生します。`[2]`のように修正し、共有を解除しないようにしてください。
+`[1]` のように **task.buffer** に値や Object を代入し共有状態を解除すると、エラー(`ReferenceError("SharedBuffer has been unlinked in sub-task ...")`) が発生します。`[2]`のように修正し、共有を解除しないようにしてください。
 
 ```js
 TaskMap("", "getUserID > getPassCode > verify", {
@@ -70,5 +70,3 @@ TaskMap("", "getUserID > getPassCode > verify", {
     console.log("unlocked state: ", buffer.unlocked);
 });
 ```
-
-
