@@ -26,7 +26,7 @@ task2.pass();
 
 ## SharedBuffer in TaskMap
 
-TaskMap から呼び出されるサブタスク(getUserID, getPassCode, verify) の task.buffer は SharedBuffer になっています。
+TaskMap から呼び出されるサブタスク(以下の **getUserID**, **getPassCode**, **verify**) の **task.buffer** は **SharedBuffer** になっています。
 
 ```js
 TaskMap("", "getUserID > getPassCode > verify", {
@@ -51,7 +51,7 @@ TaskMap("", "getUserID > getPassCode > verify", {
 });
 ```
 
-`[1]` のように、task.buffer に値やObjectを代入し共有状態を解除すると、エラー(`TypeError("Shared buffer has been unlinked")`) が発生します。`[2]`のように修正し、共有を解除しないようにしてください。
+`[1]` のように **task.buffer** に値や Object を代入し共有状態を解除すると、エラー(`TypeError("Shared buffer has been unlinked")`) が発生します。`[2]`のように修正し、共有を解除しないようにしてください。
 
 ```js
 TaskMap("", "getUserID > getPassCode > verify", {
@@ -70,3 +70,5 @@ TaskMap("", "getUserID > getPassCode > verify", {
     console.log("unlocked state: ", buffer.unlocked);
 });
 ```
+
+
