@@ -36,8 +36,8 @@ To invoke more easily, [it can also be placed in global.Task](https://github.com
 
 ## new Task
 
-new Task(**taskName**:String = "", **taskCount**:UINT16 = 1, **callback**:Function|Task = null, **tick**:Function = null) は合流ポイントを作成し
-[Task#pass](#taskprototypepass) が **taskCount** 回数以上呼ばれるまで待機します。  
+new Task(**taskName**:String = "", **taskCount**:UINT16 = 1, **callback**:Function|Task = null, **tick**:Function = null) は合流ポイントを作成し [Task#pass](#taskprototypepass) が **taskCount** 回数以上呼ばれるまで待機します。
+
 待機終了で **callback** を呼びます。[Task#miss](#taskprototypemiss) が1度呼ばれると待機失敗で **callback** を呼びます。
 
 - **taskName** にはユーザタスクを識別するための名前を指定します。デバッグで役立ちます
