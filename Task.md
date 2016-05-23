@@ -120,7 +120,9 @@ console.log(task.name); // "Task#name";
 
 ## Task.prototype.error
 
-Task#error:Error は 失敗理由の設定と取得ができます。デフォルト値は null です。
+Task#error:Error = Error|String|null は 失敗理由を設定します。 error のデフォルト値は null です。
+
+文字列はエラーオブジェクトに変換してから設定します。
 
 ```js
 var task = new Task("Task#error", 1, function(error) {
@@ -128,6 +130,7 @@ var task = new Task("Task#error", 1, function(error) {
     });
 
 task.error = new Error("error-reason");
+task.error = "error-reason"; // こちらも同じ結果になります。
 
 console.log( taks.error.message ); // "error-reason"
 
@@ -136,8 +139,8 @@ task.miss(); // 待機失敗で終了
 
 ## Task.prototype.state
 
-Task#state:String は、待機状態を返します。デフォルトは "" です。  
-返される文字列は "", "pass", "miss", "exit" の 4種類です。
+Task#state:String は、待機状態を返します。デフォルト値は "" です。  
+state は "", "pass", "miss", "exit" の何れかになります。
 
 | Task#state   | Task#finished | 状態           |
 |--------------|---------------|----------------|
@@ -335,4 +338,5 @@ setTimeout(function() {
 ```
 
 ![](http://gyazo.com/55d1f6352c7f35bf6b68f2c0ab5ea743.png)
+
 
